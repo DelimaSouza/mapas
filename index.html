@@ -176,9 +176,9 @@
         <div class="balao">Olá! Vamos registrar o que você aprendeu?<span>Entre com o ID e a senha que o professor te deu.</span></div>
       </div>
       <label for="id">ID do aluno</label>
-      <input id="id" autocomplete="username" placeholder="Ex.: A001" autocapitalize="characters">
+      <input id="id" autocomplete="off" placeholder="Ex.: A001" autocapitalize="characters">
       <label for="senha">Senha</label>
-      <input id="senha" type="password" autocomplete="current-password" placeholder="••••••">
+      <input id="senha" type="password" autocomplete="new-password" placeholder="••••••">
       <div style="margin-top:18px"><button id="btnEntrar" class="btn full" onclick="entrar()">Entrar</button></div>
       <div id="erroLogin" class="erro"></div>
     </div>
@@ -232,7 +232,7 @@
     <div class="card">
       <h2 style="font-size:20px">🔒 Área do professor</h2>
       <label for="pSenha">Senha do professor</label>
-      <input id="pSenha" type="password">
+      <input id="pSenha" type="password" autocomplete="new-password">
       <div class="row" style="margin-top:18px"><button class="btn" onclick="entrarProf()">Entrar</button><button class="btn sec" onclick="mostrar('vLogin')">Voltar</button></div>
       <div id="erroProf" class="erro"></div>
     </div>
@@ -299,7 +299,9 @@
     window.scrollTo(0, 0);
   }
   function falha(alvo, btn) { return e => { if (btn) carregando(btn, false); $(alvo).textContent = (e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'Erro de conexão. Tente de novo.'; }; }
-  function sair() { aluno = null; cred = null; senhaProf = ''; $('senha').value = ''; $('pSenha').value = ''; mostrar('vLogin'); }
+  function limparLogin() { ['id','senha','pSenha'].forEach(x => $(x).value = ''); $('erroLogin').textContent = ''; $('erroProf').textContent = ''; }
+  function sair() { aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
+  window.addEventListener('pageshow', limparLogin);
   function toast() { const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
 
   /* ---- aluno ---- */
@@ -308,7 +310,7 @@
     $('erroLogin').textContent = '';
     if (!id || !s) { $('erroLogin').textContent = 'Preencha ID e senha.'; return; }
     carregando($('btnEntrar'), true, 'Entrando…');
-    api().withSuccessHandler(r => { carregando($('btnEntrar'), false); aluno = r; cred = [id, s]; renderTemas(); mostrar('vTemas'); })
+    api().withSuccessHandler(r => { carregando($('btnEntrar'), false); aluno = r; cred = [id, s]; limparLogin(); renderTemas(); mostrar('vTemas'); })
       .withFailureHandler(falha('erroLogin', $('btnEntrar'))).entrar(id, s);
   }
   $('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
@@ -384,7 +386,7 @@
   /* ---- professor ---- */
   function entrarProf() {
     const s = $('pSenha').value.trim(); $('erroProf').textContent = '';
-    api().withSuccessHandler(o => { senhaProf = s; opcoes = o; montarFiltros(); mostrar('vPainel'); })
+    api().withSuccessHandler(o => { senhaProf = s; opcoes = o; limparLogin(); montarFiltros(); mostrar('vPainel'); })
       .withFailureHandler(falha('erroProf')).painelOpcoes(s);
   }
   function opt(sel, valores) { sel.replaceChildren(...valores.map(v => el('option', {value: v.value}, v.label))); }
