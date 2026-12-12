@@ -70,6 +70,8 @@
   /* ---------- lista de temas ---------- */
   .ola { display:flex; align-items:center; gap:16px; }
   .ola h2 { font-size:22px; }
+  .iniciais { width:64px; height:64px; border-radius:18px; flex:none; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; font-weight:900; font-size:24px; letter-spacing:1px; box-shadow:0 4px 14px rgba(16,42,67,.2); }
+  .saud { font-size:12.5px; font-weight:800; color:var(--gray); text-transform:uppercase; letter-spacing:.8px; margin-bottom:2px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .chip { background:var(--soft); color:var(--gray); font-size:12.5px; font-weight:700; padding:4px 10px; border-radius:999px; }
   .prog { margin-top:16px; }
@@ -189,8 +191,8 @@
   <section id="vTemas" class="hide">
     <div class="card">
       <div class="ola">
-        <img class="avatar" src="data:image/webp;base64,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" alt="">
-        <div><h2 id="ola"></h2><div id="info" class="chips"></div></div>
+        <div id="iniciais" class="iniciais"></div>
+        <div><div class="saud">Bem-vindo(a)</div><h2 id="ola"></h2><div id="info" class="chips"></div></div>
       </div>
       <div id="progresso" class="prog"></div>
     </div>
@@ -317,7 +319,10 @@
   $('pSenha').addEventListener('keydown', e => { if (e.key === 'Enter') entrarProf(); });
 
   function renderTemas() {
-    $('ola').textContent = 'Olá, ' + String(aluno.nome).split(' ')[0] + '!';
+    const nome = String(aluno.nome).trim().toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
+    const partes = nome.split(/\s+/).filter(p => !/^(da|de|do|das|dos|e)$/.test(p));
+    $('ola').textContent = nome;
+    $('iniciais').textContent = ((partes[0] || '')[0] || '') + (partes.length > 1 ? partes[partes.length - 1][0] : '');
     $('info').replaceChildren(el('span', {class:'chip'}, aluno.serie), aluno.turma ? el('span', {class:'chip'}, 'Turma ' + aluno.turma) : null, el('span', {class:'chip'}, 'ID ' + aluno.id));
     const feitos = aluno.temas.filter(t => t.resposta).length, total = aluno.temas.length;
     const pct = total ? Math.round(100 * feitos / total) : 0;
