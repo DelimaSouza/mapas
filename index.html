@@ -177,6 +177,8 @@
   .saldo-grande { font-size:34px; font-weight:900; color:#8a5a00; line-height:1.1; }
   .lanc { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
   @media (max-width:600px) { .lanc { grid-template-columns:1fr; } .pts-badge { min-width:72px; padding:6px 10px; } .pts-badge b { font-size:22px; } }
+  .com-info { margin-top:6px; font-size:13px; font-weight:700; color:var(--gray); }
+  .com-info.ok { color:var(--green2); }
   footer { text-align:center; color:var(--gray); font-size:12.5px; font-weight:600; padding:10px 16px 28px; }
 </style>
 </head>
@@ -248,6 +250,7 @@
     <div class="card">
       <label for="mCom" style="margin-top:0">Comentário (opcional)</label>
       <textarea id="mCom" rows="3" maxlength="500" placeholder="O que foi mais difícil? O que você quer aprender mais?"></textarea>
+      <div id="mComInfo" class="com-info"></div>
     </div>
     <div class="barra-salvar">
       <div class="card">
@@ -318,6 +321,7 @@
     return e;
   }
   const pad = n => String(n).padStart(2, '0');
+  const fmtPts = n => (Math.round(Number(n || 0) * 10) / 10).toLocaleString('pt-BR');
   const nomeBonito = s => String(s || '').trim().toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
   function legenda() { return el('div', {class:'legenda'}, [1,2,3,4,5].map(n => el('span', null, el('i', {style:'background:' + COR[n]}), NV[n]))); }
   function carregando(btn, sim, texto) {
@@ -347,6 +351,7 @@
   }
   $('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
   $('pSenha').addEventListener('keydown', e => { if (e.key === 'Enter') entrarProf(); });
+  $('mCom').addEventListener('input', infoComentario);
 
   function renderTemas() {
     const nome = String(aluno.nome).trim().toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
@@ -382,12 +387,12 @@
     const p = aluno.pontos;
     $('abasAluno').classList.toggle('hide', !p); $('pontosBadge').classList.toggle('hide', !p);
     if (!p) return;
-    $('pontosBadge').replaceChildren(el('b', null, String(p.saldo)), el('span', null, p.saldo === 1 ? 'ponto' : 'pontos'));
+    $('pontosBadge').replaceChildren(el('b', null, fmtPts(p.saldo)), el('span', null, p.saldo === 1 ? 'ponto' : 'pontos'));
     $('pontosBadge').onclick = () => abaAluno('pontos');
     const loja = $('lojaAluno'); loja.replaceChildren();
     loja.appendChild(el('div', {class:'card'},
       el('h3', null, '⭐ Como ganhar pontos'),
-      el('p', {class:'muted', style:'margin:8px 0 0'}, `Cada mapa de aprendizagem preenchido vale +${p.porMapa} pontos. O professor também pode dar pontos extras pela participação nas aulas. Junte pontos e troque por mimos na secretaria!`)));
+      el('p', {class:'muted', style:'margin:8px 0 0'}, `Cada mapa de aprendizagem preenchido vale +${fmtPts(p.porMapa)} pontos.${p.porComentario ? ` Escreva um comentário com mais de ${p.minComentario} caracteres no mapa e ganhe +${fmtPts(p.porComentario)} ponto extra.` : ''} O professor também pode dar pontos extras pela participação nas aulas. Junte pontos e troque por mimos na secretaria!`)));
     const lista = el('div', {class:'card'}, el('h3', {style:'margin-bottom:4px'}, '🎁 Mimos disponíveis'),
       el('div', {class:'muted'}, 'Para trocar, fale com o professor. Ele desconta os pontos e você retira o mimo na secretaria.'));
     if (!p.premios.length) lista.appendChild(el('p', {class:'muted'}, 'Nenhum mimo cadastrado ainda.'));
@@ -396,12 +401,12 @@
       lista.appendChild(el('div', {class:'premio'}, el('div', {class:'ic'}, '🎁'),
         el('div', {class:'txt'}, el('b', null, m.nome),
           el('div', {class:'bar'}, el('span', {style:`width:${pct}%;background:${ok ? 'var(--green)' : '#f5b301'}`})),
-          ok ? el('span', {class:'pode'}, '✓ Você já pode trocar!') : el('span', {class:'muted', style:'font-size:12.5px'}, `Faltam ${m.custo - p.saldo} pontos`)),
+          ok ? el('span', {class:'pode'}, '✓ Você já pode trocar!') : el('span', {class:'muted', style:'font-size:12.5px'}, `Faltam ${fmtPts(m.custo - p.saldo)} pontos`)),
         el('span', {class:'custo'}, `${m.custo} ⭐`)));
     });
     loja.appendChild(lista);
     const tb = el('tbody');
-    p.extrato.forEach(x => tb.appendChild(el('tr', null, el('td', null, x.data), el('td', null, x.desc), el('td', {class: x.pontos >= 0 ? 'mais' : 'menos', style:'text-align:right'}, (x.pontos > 0 ? '+' : '') + x.pontos))));
+    p.extrato.forEach(x => tb.appendChild(el('tr', null, el('td', null, x.data), el('td', null, x.desc), el('td', {class: x.pontos >= 0 ? 'mais' : 'menos', style:'text-align:right'}, (x.pontos > 0 ? '+' : '') + fmtPts(x.pontos)))));
     loja.appendChild(el('div', {class:'card'}, el('h3', {style:'margin-bottom:10px'}, '🧾 Meu extrato'),
       p.extrato.length ? el('table', {class:'extrato'}, tb) : el('p', {class:'muted'}, 'Você ainda não tem lançamentos. Preencha seu primeiro mapa!')));
   }
@@ -426,9 +431,18 @@
       ck.appendChild(el('label', {class:'chk', for:'ck' + i}, cb, el('span', null, txt)));
     });
     $('mCom').value = t.resposta ? t.resposta.comentario : '';
+    infoComentario();
     $('msgSalvar').textContent = '';
     atualizarNiveis();
     mostrar('vMapa');
+  }
+  // Regra anti-trapaça: o comentário só vale ponto extra se tiver MAIS de minComentario caracteres (padrão 20), 1 vez por mapa
+  function infoComentario() {
+    const p = aluno && aluno.pontos, box = $('mComInfo');
+    if (!p || !p.porComentario) { box.textContent = ''; box.className = 'com-info'; return; }
+    const n = $('mCom').value.trim().length, min = p.minComentario, ok = n > min;
+    box.className = 'com-info' + (ok ? ' ok' : '');
+    box.textContent = ok ? `✓ Comentário válido para o bônus de +${fmtPts(p.porComentario)} ⭐ (1 vez por mapa)` : `Escreva mais de ${min} caracteres para ganhar +${fmtPts(p.porComentario)} ⭐ · ${n}/${min + 1}`;
   }
   function atualizarNiveis() {
     document.querySelectorAll('#mItens .item').forEach((it, i) => {
@@ -448,7 +462,7 @@
       carregando($('btnSalvar'), false);
       const r = Array.isArray(temas) ? { temas } : temas;
       aluno.temas = r.temas; if (r.pontos) aluno.pontos = r.pontos;
-      renderTemas(); toast(r.ganhou ? `+${r.ganhou} pontos! Mapa salvo 🎉` : 'Mapa atualizado! 👍');
+      renderTemas(); toast(r.ganhou ? `+${fmtPts(r.ganhou)} pontos! Mapa salvo 🎉` : 'Mapa atualizado! 👍');
       setTimeout(() => mostrar('vTemas'), 700);
     }).withFailureHandler(e => { carregando($('btnSalvar'), false); $('msgSalvar').className = 'erro'; $('msgSalvar').textContent = (e && e.message) || 'Erro ao salvar.'; })
       .salvarMapa(cred[0], cred[1], temaAtual.tema, niveis, checks, $('mCom').value);
@@ -492,14 +506,14 @@
     out.appendChild(el('div', {class:'card'}, el('h3', null, `Pontos – ${$('pSerie').value}${$('pTurma').value ? ' · Turma ' + $('pTurma').value : ''}`),
       el('div', {class:'kpis'},
         el('div', {class:'kpi'}, el('b', null, String(d.alunos.length)), el('span', null, 'alunos')),
-        el('div', {class:'kpi'}, el('b', null, String(total)), el('span', null, 'pontos em saldo')),
-        el('div', {class:'kpi'}, el('b', null, String(resg)), el('span', null, 'pontos já trocados'))),
-      el('p', {class:'muted', style:'margin:12px 0 0'}, `Cada mapa preenchido vale +${d.porMapa} pontos automaticamente. Use +1/+2 para participação e "Trocar / ajustar" para registrar a troca de um mimo.`)));
+        el('div', {class:'kpi'}, el('b', null, fmtPts(total)), el('span', null, 'pontos em saldo')),
+        el('div', {class:'kpi'}, el('b', null, fmtPts(resg)), el('span', null, 'pontos já trocados'))),
+      el('p', {class:'muted', style:'margin:12px 0 0'}, `Cada mapa preenchido vale +${fmtPts(d.porMapa)} pontos automaticamente${d.porComentario ? ` e comentários com mais de ${d.minComentario} caracteres valem +${fmtPts(d.porComentario)}` : ''}. Use +1/+2 para participação e "Trocar / ajustar" para registrar a troca de um mimo.`)));
     const tb = el('tbody');
     d.alunos.forEach(a => tb.appendChild(el('tr', null,
       el('td', null, el('a', {class:'link', onclick:() => abrirAlunoPts(a.id)}, nomeBonito(a.nome))),
       el('td', null, String(a.turma || '')), el('td', null, String(a.mapas)),
-      el('td', null, el('b', {style:'color:#8a5a00'}, a.saldo + ' ⭐')),
+      el('td', null, el('b', {style:'color:#8a5a00'}, fmtPts(a.saldo) + ' ⭐')),
       el('td', null, el('div', {class:'acoes'},
         el('button', {class:'btn mini gold', onclick:() => lancarRapido(a.id, 1, 'Participação na aula')}, '+1'),
         el('button', {class:'btn mini gold', onclick:() => lancarRapido(a.id, 2, 'Participação na aula')}, '+2'),
@@ -533,18 +547,18 @@
       msg.textContent = '';
       const n = Number(pts.value);
       if (!n) { msg.textContent = 'Informe os pontos.'; return; }
-      if (tipo.value === 'Resgate' && Math.abs(n) > x.saldo) { msg.textContent = `Saldo insuficiente: ${nomeBonito(x.nome).split(' ')[0]} tem ${x.saldo} ponto(s).`; return; }
+      if (tipo.value === 'Resgate' && Math.abs(n) > x.saldo) { msg.textContent = `Saldo insuficiente: ${nomeBonito(x.nome).split(' ')[0]} tem ${fmtPts(x.saldo)} ponto(s).`; return; }
       carregando(btn, true, 'Lançando…');
       api().withSuccessHandler(y => { toast(tipo.value === 'Resgate' ? 'Troca registrada! 🎁' : 'Pontos lançados! ⭐'); renderAlunoPts(y); if (modoProf === 'pontos') atualizarPontos(); })
         .withFailureHandler(e => { carregando(btn, false); msg.textContent = (e && e.message) || 'Erro ao lançar.'; })
         .lancarPontos(senhaProf, x.id, tipo.value, n, desc.value);
     };
     const tb = el('tbody');
-    x.extrato.forEach(r => tb.appendChild(el('tr', null, el('td', null, r.data), el('td', null, r.tipo), el('td', null, r.desc), el('td', {class: r.pontos >= 0 ? 'mais' : 'menos', style:'text-align:right'}, (r.pontos > 0 ? '+' : '') + r.pontos))));
+    x.extrato.forEach(r => tb.appendChild(el('tr', null, el('td', null, r.data), el('td', null, r.tipo), el('td', null, r.desc), el('td', {class: r.pontos >= 0 ? 'mais' : 'menos', style:'text-align:right'}, (r.pontos > 0 ? '+' : '') + fmtPts(r.pontos)))));
     const card = el('div', {class:'card', id:'cardAlunoPts', style:'border:2px solid #f5c542'},
       el('div', {style:'display:flex;justify-content:space-between;align-items:flex-start;gap:12px'},
         el('div', null, el('div', {class:'saud'}, `${x.serie}${x.turma ? ' · Turma ' + x.turma : ''} · ID ${x.id}`), el('h3', null, nomeBonito(x.nome))),
-        el('div', {style:'text-align:right'}, el('div', {class:'saldo-grande'}, x.saldo + ' ⭐'), el('div', {class:'muted'}, 'saldo atual'))),
+        el('div', {style:'text-align:right'}, el('div', {class:'saldo-grande'}, fmtPts(x.saldo) + ' ⭐'), el('div', {class:'muted'}, 'saldo atual'))),
       el('div', {class:'lanc'}, el('div', null, el('label', null, 'Tipo de lançamento'), tipo), boxPremio,
         el('div', null, el('label', null, 'Pontos'), pts), el('div', null, el('label', null, 'Descrição'), desc)),
       el('div', {class:'row', style:'margin-top:16px'}, btn, el('button', {class:'btn sec', onclick:() => card.remove()}, 'Fechar')), msg,
