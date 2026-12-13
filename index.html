@@ -179,6 +179,16 @@
   @media (max-width:600px) { .lanc { grid-template-columns:1fr; } .pts-badge { min-width:72px; padding:6px 10px; } .pts-badge b { font-size:22px; } }
   .com-info { margin-top:6px; font-size:13px; font-weight:700; color:var(--gray); }
   .com-info.ok { color:var(--green2); }
+  /* ---------- liberação ---------- */
+  .tema.aberto { border-color:var(--green); box-shadow:0 6px 18px rgba(39,163,106,.2); }
+  .tema.trancado { opacity:.62; cursor:not-allowed; }
+  .tag.lib { background:var(--green); color:#fff; }
+  .aviso { margin-top:14px; background:#fff4d6; color:#8a5a00; border-radius:12px; padding:12px 14px; font-weight:700; font-size:14px; }
+  #mItens.somente .niveis button { cursor:default; }
+  #mItens.somente .niveis button:not(.sel) { opacity:.45; }
+  .lib-box { margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
+  .lib-tit { font-weight:800; margin-bottom:8px; }
+  .lib-linha { display:flex; align-items:center; gap:10px; padding:6px 0; flex-wrap:wrap; }
   footer { text-align:center; color:var(--gray); font-size:12.5px; font-weight:600; padding:10px 16px 28px; }
 </style>
 </head>
@@ -238,6 +248,7 @@
         <div><h2 id="mTitulo"></h2><div class="muted">Marque com sinceridade como você está em cada item. Não vale nota!</div></div>
       </div>
       <div id="mLeg"></div>
+      <div id="mAviso" class="aviso hide">🔒 Este mapa está fechado. Você pode ver o que respondeu, mas só pode alterar quando o professor liberar na aula.</div>
     </div>
     <div class="card">
       <h3 style="margin-bottom:14px">Sou capaz de…</h3>
@@ -283,6 +294,7 @@
         <div><button id="btnVer" class="btn" onclick="carregar()">Ver respostas</button></div>
       </div>
       <div id="erroPainel" class="erro"></div>
+      <div id="boxLib" class="lib-box"></div>
     </div>
     <div id="painelRes"></div>
   </section>
@@ -352,6 +364,8 @@
   $('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
   $('pSenha').addEventListener('keydown', e => { if (e.key === 'Enter') entrarProf(); });
   $('mCom').addEventListener('input', infoComentario);
+  $('pTema').addEventListener('change', () => carregarLib());
+  $('pTurma').addEventListener('change', () => carregarLib());
 
   function renderTemas() {
     const nome = String(aluno.nome).trim().toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E)(?= )/g, w => w.toLowerCase());
@@ -365,15 +379,17 @@
       el('div', {class:'prog-top'}, el('span', null, 'Seus mapas'), el('span', null, `${feitos} de ${total} · ${pct}%`)),
       el('div', {class:'bar'}, el('span', {style:`width:${pct}%;background:var(--green)`})));
     const lista = $('listaTemas'); lista.replaceChildren();
-    const pend = aluno.temas.filter(t => !t.resposta), feitosL = aluno.temas.filter(t => t.resposta);
-    const card = t => el('div', {class:'tema' + (t.resposta ? ' feito' : ''), onclick:() => abrirMapa(t)},
+    const abertos = aluno.temas.filter(t => t.aberto), pend = aluno.temas.filter(t => !t.resposta && !t.aberto), feitosL = aluno.temas.filter(t => t.resposta && !t.aberto);
+    const card = t => el('div', {class:'tema' + (t.resposta ? ' feito' : '') + (t.aberto ? ' aberto' : '') + (!t.aberto && !t.resposta ? ' trancado' : ''), onclick:() => (t.aberto || t.resposta) ? abrirMapa(t) : toast('🔒 Este mapa será liberado pelo professor na aula')},
       el('div', {class:'num'}, pad(t.tema)),
       el('div', {class:'txt'}, el('b', null, t.titulo),
-        t.resposta ? el('div', {class:'mini'}, t.resposta.n.map(n => el('i', {style:'background:' + (COR[n] || '#e6edf5')}))) : el('span', {class:'muted'}, 'Toque para preencher', aluno.pontos ? el('span', {class:'ganhe'}, '+' + aluno.pontos.porMapa + ' ⭐') : null),
+        t.resposta ? el('div', {class:'mini'}, t.resposta.n.map(n => el('i', {style:'background:' + (COR[n] || '#e6edf5')}))) : el('span', {class:'muted'}, t.aberto ? 'Liberado hoje · toque para preencher ' : 'Aguardando o professor liberar ', aluno.pontos ? el('span', {class:'ganhe'}, '+' + aluno.pontos.porMapa + ' ⭐') : null),
         t.resposta ? el('span', {class:'muted', style:'font-size:12.5px'}, 'Atualizado em ' + t.resposta.data) : null),
-      el('span', {class:'tag ' + (t.resposta ? 'feito' : 'pend')}, t.resposta ? 'Feito' : 'Pendente'),
-      el('span', {class:'seta'}, '›'));
-    if (pend.length) { lista.appendChild(el('div', {class:'secao'}, `Para preencher (${pend.length})`)); pend.forEach(t => lista.appendChild(card(t))); }
+      el('span', {class:'tag ' + (t.aberto ? 'lib' : t.resposta ? 'feito' : 'pend')}, t.aberto ? (t.resposta ? '🔓 Aberto · feito' : '🔓 Liberado') : t.resposta ? 'Feito' : '🔒 Fechado'),
+      el('span', {class:'seta'}, (t.aberto || t.resposta) ? '›' : ''));
+    if (abertos.length) { lista.appendChild(el('div', {class:'secao'}, '🔓 Liberado hoje pelo professor')); abertos.forEach(t => lista.appendChild(card(t))); }
+    else if (total) lista.appendChild(el('div', {class:'card muted', style:'text-align:center;margin-top:18px'}, '🔒 Nenhum mapa liberado agora. O professor libera o mapa da aula na hora certa.'));
+    if (pend.length) { lista.appendChild(el('div', {class:'secao'}, `Ainda não liberados (${pend.length})`)); pend.forEach(t => lista.appendChild(card(t))); }
     if (feitosL.length) { lista.appendChild(el('div', {class:'secao'}, `Já preenchidos (${feitosL.length})`)); feitosL.forEach(t => lista.appendChild(card(t))); }
     if (!total) lista.appendChild(el('div', {class:'card muted'}, 'Nenhum tema liberado ainda. Aguarde o professor.'));
     renderPontos();
@@ -419,7 +435,7 @@
     const box = $('mItens'); box.replaceChildren();
     t.itens.forEach((txt, i) => {
       const grupo = el('div', {class:'niveis'});
-      [1,2,3,4,5].forEach(n => grupo.appendChild(el('button', {type:'button', onclick:() => { niveis[i] = n; atualizarNiveis(); }},
+      [1,2,3,4,5].forEach(n => grupo.appendChild(el('button', {type:'button', onclick:() => { if (!temaAtual.aberto) return; niveis[i] = n; atualizarNiveis(); }},
         el('i', {style:'background:' + COR[n]}), NV[n])));
       box.appendChild(el('div', {class:'item'}, el('p', null, el('em', null, String(i + 1)), el('span', null, txt.charAt(0).toUpperCase() + txt.slice(1))), grupo));
     });
@@ -433,6 +449,11 @@
     $('mCom').value = t.resposta ? t.resposta.comentario : '';
     infoComentario();
     $('msgSalvar').textContent = '';
+    const so = !t.aberto;
+    $('mItens').classList.toggle('somente', so); $('mCom').disabled = so;
+    t.check.forEach((_, i) => { $('ck' + i).disabled = so; });
+    document.querySelector('.barra-salvar').classList.toggle('hide', so);
+    $('mAviso').classList.toggle('hide', !so);
     atualizarNiveis();
     mostrar('vMapa');
   }
@@ -480,6 +501,25 @@
     const s = $('pSerie').value;
     opt($('pTurma'), [{value:'', label:'Todas'}].concat((opcoes.turmas[s] || []).sort().map(t => ({value:t, label:t}))));
     opt($('pTema'), (opcoes.temas[s] || []).map(t => ({value:t.tema, label:`Tema ${pad(t.tema)} – ${t.titulo}`})));
+    carregarLib();
+  }
+  // Liberação do mapa: por turma, vale só no dia (fecha sozinha à meia-noite); liberar outro fecha o anterior
+  function carregarLib() {
+    if (modoProf !== 'mapas' || !senhaProf) { $('boxLib').replaceChildren(); return; }
+    api().withSuccessHandler(renderLib).withFailureHandler(() => {}).liberacoesHoje(senhaProf, $('pSerie').value);
+  }
+  function renderLib(lista) {
+    const box = $('boxLib'); box.replaceChildren();
+    const op = $('pTema').selectedOptions[0], alvo = $('pTurma').value;
+    const nome = op ? op.textContent.split(' – ')[0] : 'o tema';
+    const btn = el('button', {class:'btn gold'}, `🔓 Liberar ${nome} para ${alvo ? 'a Turma ' + alvo : 'todas as turmas'}`);
+    btn.onclick = () => { carregando(btn, true, 'Liberando…'); api().withSuccessHandler(l => { toast(`${nome} liberado! 🔓`); renderLib(l); }).withFailureHandler(falha('erroPainel', btn)).liberarMapa(senhaProf, $('pSerie').value, alvo, Number($('pTema').value)); };
+    const fechar = t => api().withSuccessHandler(l => { toast('Mapa fechado 🔒'); renderLib(l); }).withFailureHandler(falha('erroPainel')).liberarMapa(senhaProf, $('pSerie').value, t, 0);
+    box.append(el('div', {class:'lib-tit'}, '🔓 Mapa liberado hoje (fecha sozinho à meia-noite)'),
+      ...(lista.length ? lista.map(x => el('div', {class:'lib-linha'}, el('b', null, 'Turma ' + x.turma),
+        x.lib ? el('span', {class:'tag lib'}, `Tema ${pad(x.lib.tema)} aberto desde ${x.lib.desde}`) : el('span', {class:'tag pend'}, '🔒 Nenhum mapa aberto'),
+        x.lib ? el('button', {class:'btn mini sec', onclick:() => fechar(x.turma)}, 'Fechar') : null)) : [el('div', {class:'muted'}, 'Nenhum aluno cadastrado nesta série.')]),
+      el('div', {class:'row', style:'margin-top:10px;align-items:center'}, btn, el('span', {class:'muted'}, 'Escolha a turma e o tema nos campos acima. Ao liberar um novo, o anterior fecha.')));
   }
   function carregarPainel() {
     $('erroPainel').textContent = ''; $('painelRes').replaceChildren(el('div', {class:'card muted'}, 'Carregando…'));
@@ -491,6 +531,7 @@
     modoProf = q;
     $('abaPMapas').classList.toggle('ativa', q === 'mapas'); $('abaPPontos').classList.toggle('ativa', q === 'pontos');
     $('boxTema').classList.toggle('hide', q !== 'mapas');
+    $('boxLib').classList.toggle('hide', q !== 'mapas'); if (q === 'mapas') carregarLib();
     $('btnVer').textContent = q === 'mapas' ? 'Ver respostas' : 'Ver pontos';
     $('painelRes').replaceChildren(); $('erroPainel').textContent = '';
   }
