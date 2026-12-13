@@ -189,6 +189,26 @@
   .lib-box { margin-top:18px; border-top:1px solid var(--line); padding-top:14px; }
   .lib-tit { font-weight:800; margin-bottom:8px; }
   .lib-linha { display:flex; align-items:center; gap:10px; padding:6px 0; flex-wrap:wrap; }
+  /* ---------- trilha (tabuleiro) ---------- */
+  .trilha-card { padding-bottom:16px; }
+  .trilha-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+  .trilha { width:100%; height:auto; display:block; overflow:visible; }
+  .trilha .casa { cursor:pointer; outline:none; }
+  .trilha .casa.fechada { cursor:not-allowed; }
+  .trilha .casa:hover rect.base, .trilha .casa:focus rect.base { filter:brightness(.95); }
+  .trilha .casa.aberta rect.base { animation:brilho 1.6s ease-in-out infinite; }
+  @keyframes brilho { 50% { stroke:#ffd54f; stroke-width:7px; } }
+  .t-num { font-weight:900; font-family:inherit; }
+  .t-ok { font-size:13px; font-weight:900; fill:var(--green2); font-family:inherit; }
+  .t-ext { font-size:11px; font-weight:900; fill:#102a43; font-family:inherit; }
+  .t-peao { fill:#fff; font-weight:900; font-family:inherit; }
+  .peao-pula { animation:pulo 1.4s ease-in-out infinite; }
+  @keyframes pulo { 50% { transform:translateY(-6px); } }
+  .legenda i.quad { border-radius:4px; }
+  details.recolhe > summary { cursor:pointer; list-style:none; }
+  details.recolhe > summary::-webkit-details-marker { display:none; }
+  details.recolhe > summary::before { content:'▸ '; }
+  details.recolhe[open] > summary::before { content:'▾ '; }
   footer { text-align:center; color:var(--gray); font-size:12.5px; font-weight:600; padding:10px 16px 28px; }
 </style>
 </head>
@@ -379,6 +399,7 @@
       el('div', {class:'prog-top'}, el('span', null, 'Seus mapas'), el('span', null, `${feitos} de ${total} · ${pct}%`)),
       el('div', {class:'bar'}, el('span', {style:`width:${pct}%;background:var(--green)`})));
     const lista = $('listaTemas'); lista.replaceChildren();
+    lista.appendChild(trilhaCard());
     const abertos = aluno.temas.filter(t => t.aberto), pend = aluno.temas.filter(t => !t.resposta && !t.aberto), feitosL = aluno.temas.filter(t => t.resposta && !t.aberto);
     const card = t => el('div', {class:'tema' + (t.resposta ? ' feito' : '') + (t.aberto ? ' aberto' : '') + (!t.aberto && !t.resposta ? ' trancado' : ''), onclick:() => (t.aberto || t.resposta) ? abrirMapa(t) : toast('🔒 Este mapa será liberado pelo professor na aula')},
       el('div', {class:'num'}, pad(t.tema)),
@@ -389,11 +410,73 @@
       el('span', {class:'seta'}, (t.aberto || t.resposta) ? '›' : ''));
     if (abertos.length) { lista.appendChild(el('div', {class:'secao'}, '🔓 Liberado hoje pelo professor')); abertos.forEach(t => lista.appendChild(card(t))); }
     else if (total) lista.appendChild(el('div', {class:'card muted', style:'text-align:center;margin-top:18px'}, '🔒 Nenhum mapa liberado agora. O professor libera o mapa da aula na hora certa.'));
-    if (pend.length) { lista.appendChild(el('div', {class:'secao'}, `Ainda não liberados (${pend.length})`)); pend.forEach(t => lista.appendChild(card(t))); }
+    if (pend.length) { const det = el('details', {class:'recolhe'}, el('summary', {class:'secao'}, `Ainda não liberados (${pend.length}) · ver todos`)); pend.forEach(t => det.appendChild(card(t))); lista.appendChild(det); }
     if (feitosL.length) { lista.appendChild(el('div', {class:'secao'}, `Já preenchidos (${feitosL.length})`)); feitosL.forEach(t => lista.appendChild(card(t))); }
     if (!total) lista.appendChild(el('div', {class:'card muted'}, 'Nenhum tema liberado ainda. Aguarde o professor.'));
     renderPontos();
   }
+
+  // Trilha (tabuleiro): cada casa é um tema; casas feitas ficam com a cor da autoavaliação, a liberada pisca e o peão mostra onde o aluno está
+  function trilhaCard() {
+    const temas = aluno.temas, n = temas.length;
+    const card = el('div', {class:'card trilha-card'});
+    if (!n) return card;
+    const largura = Math.max(280, (document.querySelector('.conteudo').clientWidth || 800) - 76);
+    const cols = largura < 380 ? 4 : largura < 560 ? 5 : largura < 760 ? 7 : 8;
+    const S = Math.min(74, Math.floor(largura / (cols + (cols - 1) * 0.3)));
+    const G = Math.round(S * 0.3), VG = Math.round(S * 0.55);
+    const total = n + 2, linhas = Math.ceil(total / cols);
+    const W = cols * S + (cols - 1) * G, H = linhas * S + (linhas - 1) * VG;
+    const pos = i => { const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c; return { x: cc * (S + G), y: r * (S + VG) }; };
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); kids.forEach(k => { if (k != null) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; };
+    const svg = s('svg', {viewBox:`-8 ${-S * 0.5} ${W + 16} ${H + S * 0.5 + 8}`, class:'trilha', role:'img', 'aria-label':'Trilha dos mapas de aprendizagem'});
+    const pts = []; for (let i = 0; i < total; i++) { const p = pos(i); pts.push(`${p.x + S / 2},${p.y + S / 2}`); }
+    svg.appendChild(s('polyline', {points: pts.join(' '), fill:'none', stroke:'#dbe4ee', 'stroke-width': S * 0.62, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+    svg.appendChild(s('polyline', {points: pts.join(' '), fill:'none', stroke:'#fff', 'stroke-width': 2, 'stroke-dasharray':'6 8', 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+    const bandeira = (i, txt) => {
+      const p = pos(i), id = 'xadrez' + i;
+      svg.append(s('defs', {}, s('pattern', {id, width:12, height:12, patternUnits:'userSpaceOnUse'}, s('rect', {width:12, height:12, fill:'#fff'}), s('rect', {width:6, height:6, fill:'#102a43'}), s('rect', {x:6, y:6, width:6, height:6, fill:'#102a43'}))),
+        s('rect', {x:p.x, y:p.y, width:S, height:S, rx:12, fill:`url(#${id})`, stroke:'#102a43', 'stroke-width':2}),
+        s('rect', {x:p.x + 4, y:p.y + S - 21, width:S - 8, height:17, rx:6, fill:'#fff'}),
+        s('text', {x:p.x + S / 2, y:p.y + S - 8, 'text-anchor':'middle', class:'t-ext'}, txt));
+    };
+    bandeira(0, 'Início'); bandeira(total - 1, 'Chegada');
+    const media = t => { const v = t.resposta ? t.resposta.n.filter(x => x > 0) : []; return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; };
+    let peao = 0;
+    temas.forEach((t, k) => {
+      const i = k + 1, p = pos(i), m = media(t);
+      if (t.resposta) peao = i;
+      const cor = t.resposta ? (COR[m] || 'var(--green)') : t.aberto ? '#fff' : '#f4f7fb';
+      const corNum = t.resposta ? (m === 3 ? '#102a43' : '#fff') : t.aberto ? '#102a43' : '#a9b9c9';
+      const g = s('g', {class:'casa' + (t.aberto ? ' aberta' : '') + (t.resposta ? ' feita' : '') + (!t.aberto && !t.resposta ? ' fechada' : ''), tabindex:0});
+      g.append(s('title', {}, `Tema ${pad(t.tema)} – ${t.titulo}${t.resposta ? ' · ' + NV[m] : t.aberto ? ' · liberado hoje' : ' · ainda não liberado'}`),
+        s('rect', {class:'base', x:p.x, y:p.y, width:S, height:S, rx:12, fill:cor, stroke: t.aberto ? '#f5b301' : t.resposta ? 'rgba(0,0,0,.08)' : '#dde6ef', 'stroke-width': t.aberto ? 4 : 2}),
+        s('text', {x:p.x + S / 2, y:p.y + S / 2 + S * 0.13, 'text-anchor':'middle', class:'t-num', fill:corNum, 'font-size': Math.round(S * 0.38)}, String(t.tema)));
+      if (t.resposta) g.append(s('circle', {cx:p.x + S - 11, cy:p.y + 11, r:9, fill:'#fff'}), s('text', {x:p.x + S - 11, y:p.y + 15.5, 'text-anchor':'middle', class:'t-ok'}, '✓'));
+      if (!t.aberto && !t.resposta) g.append(s('text', {x:p.x + S - 13, y:p.y + 17, 'text-anchor':'middle', 'font-size':11}, '🔒'));
+      const ir = () => (t.aberto || t.resposta) ? abrirMapa(t) : toast('🔒 Este mapa será liberado pelo professor na aula');
+      g.addEventListener('click', ir);
+      g.addEventListener('keydown', e => { if (e.key === 'Enter') ir(); });
+      svg.appendChild(g);
+    });
+    const ab = temas.findIndex(t => t.aberto);
+    if (ab >= 0) peao = ab + 1;
+    else if (temas.every(t => t.resposta)) peao = total - 1;
+    const pp = pos(peao), ini = ($('iniciais').textContent || '★').slice(0, 2);
+    svg.appendChild(s('g', {transform:`translate(${pp.x + S / 2} ${pp.y - S * 0.42})`, 'pointer-events':'none'},
+      s('g', {class:'peao-pula'},
+        s('ellipse', {cx:0, cy:S * 0.66, rx:S * 0.2, ry:S * 0.06, fill:'rgba(0,0,0,.2)'}),
+        s('path', {d:`M ${-S * 0.18} ${S * 0.64} Q 0 ${S * 0.12} ${S * 0.18} ${S * 0.64} Z`, fill:'#7b2cbf', stroke:'#fff', 'stroke-width':2}),
+        s('circle', {cx:0, cy:S * 0.2, r:S * 0.2, fill:'#7b2cbf', stroke:'#fff', 'stroke-width':2.5}),
+        s('text', {x:0, y:S * 0.2 + S * 0.065, 'text-anchor':'middle', class:'t-peao', 'font-size':Math.round(S * 0.17)}, ini))));
+    const feitos = temas.filter(t => t.resposta).length;
+    card.append(el('div', {class:'trilha-top'}, el('h3', null, '🎲 Minha trilha'), el('span', {class:'muted', style:'font-weight:700'}, feitos === n ? '🏁 Você chegou ao fim da trilha!' : `${feitos} de ${n} casas conquistadas`)),
+      svg,
+      el('div', {class:'legenda'}, el('span', null, el('i', {class:'quad', style:'background:var(--n4)'}), 'Feito (cor = sua autoavaliação)'), el('span', null, el('i', {class:'quad', style:'background:#fff;box-shadow:inset 0 0 0 3px #f5b301'}), 'Liberado hoje'), el('span', null, el('i', {class:'quad', style:'background:#f4f7fb;box-shadow:inset 0 0 0 2px #dde6ef'}), 'Ainda não liberado')));
+    return card;
+  }
+  let __rz; window.addEventListener('resize', () => { clearTimeout(__rz); __rz = setTimeout(() => { if (aluno && !$('vTemas').classList.contains('hide')) renderTemas(); }, 250); });
 
   function abaAluno(q) {
     $('abaMapas').classList.toggle('ativa', q === 'mapas'); $('abaPontos').classList.toggle('ativa', q === 'pontos');
