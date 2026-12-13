@@ -255,6 +255,61 @@
   .aviso-sair .card { max-width:380px; text-align:center; }
   .aviso-sair h3 { margin:6px 0; font-size:22px; }
   @media (max-width:760px) { .entrada { grid-template-columns:1fr; } .entrar-col { order:-1; } .vitrine h2 { font-size:24px; } .relogio b { font-size:26px; } }
+  /* ---------- TechMirim ---------- */
+  .vitrine h2 { font-size:26px; margin:10px 0 4px; }
+  .v-sub { margin:0 0 12px; font-size:14.5px; }
+  .passos { grid-template-columns:repeat(3,1fr); }
+  .passo { flex-direction:column; align-items:flex-start; gap:4px; padding:9px 10px; }
+  .passo span { font-size:13px; line-height:1.25; }
+  .mimos-tit { margin:14px 0 8px; }
+  .carrossel { height:70px; }
+  .tm-promo { margin-top:12px; }
+  .tm-promo { position:relative; margin-top:16px; border-radius:16px; padding:12px 14px; background:linear-gradient(120deg,#3b1d6e 0%,#5b2a9e 55%,#8a3fd1 100%); border:2px solid #ffd54f; box-shadow:0 0 0 4px rgba(255,213,79,.15); overflow:hidden; }
+  .tm-promo::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); transform:skewX(-20deg); animation:varre 3.5s ease-in-out infinite; }
+  @keyframes varre { to { left:130%; } }
+  .tm-p-top { display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:1; }
+  .tm-logo { font-weight:900; font-size:19px; letter-spacing:.3px; color:#fff; }
+  .tm-logo b { color:#ffd54f; }
+  .tm-p-rod { background:#ffd54f; color:#3d2a00; font-weight:900; font-size:12px; padding:4px 10px; border-radius:999px; animation:pisca 1.6s ease-in-out infinite; white-space:nowrap; }
+  @keyframes pisca { 50% { transform:scale(1.07); } }
+  .tm-p-sub { font-size:13px; font-weight:700; opacity:.9; margin:4px 0 8px; position:relative; z-index:1; }
+  .tm-p-rank { position:relative; z-index:1; min-height:58px; transition:opacity .35s; }
+  .tm-p-rank .s { font-size:11.5px; font-weight:900; letter-spacing:.8px; text-transform:uppercase; color:#ffd54f; margin-bottom:4px; }
+  .tm-p-rank .l { display:flex; gap:6px; flex-wrap:wrap; }
+  .tm-p-rank .l span { background:rgba(255,255,255,.14); border-radius:10px; padding:4px 9px; font-weight:800; font-size:13.5px; white-space:nowrap; }
+  .tm-card { background:linear-gradient(135deg,#2a1450 0%,#4a2385 100%); color:#fff; }
+  .tm-card .muted { color:rgba(255,255,255,.75); }
+  .tm-escada { display:grid; gap:8px; margin:14px 0; }
+  .tm-degrau { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:10px 14px; font-weight:800; }
+  .tm-degrau .v { margin-left:auto; color:#ffd54f; font-weight:900; }
+  .tm-degrau.certa { background:rgba(67,160,71,.35); border-color:#66bb6a; }
+  .tm-degrau.errada, .tm-degrau.tempo { background:rgba(229,57,53,.25); border-color:#ef5350; }
+  .tm-degrau.atual { border-color:#ffd54f; box-shadow:0 0 0 3px rgba(255,213,79,.25); }
+  .tm-rank { display:grid; gap:8px; }
+  .tm-rank div { display:flex; align-items:center; gap:10px; background:var(--soft); border-radius:12px; padding:10px 14px; font-weight:800; }
+  .tm-rank div.eu { background:#fff4d6; }
+  .tm-rank .med { font-size:22px; } .tm-rank .p { margin-left:auto; color:#8a5a00; font-weight:900; }
+  .tm-show { position:fixed; inset:0; z-index:55; background:radial-gradient(circle at 50% 20%,#4a2385 0%,#1d0d3a 70%); color:#fff; overflow:auto; padding:18px 16px 30px; }
+  .tm-in { max-width:760px; margin:0 auto; }
+  .tm-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .tm-timer { width:74px; height:74px; position:relative; flex:none; }
+  .tm-timer svg { transform:rotate(-90deg); }
+  .tm-timer b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; }
+  .tm-timer.alerta b { color:#ff8a80; animation:pisca .5s infinite; }
+  .tm-perg { background:linear-gradient(180deg,#1f3c88,#14285c); border:3px solid #ffd54f; border-radius:22px; padding:22px 20px; font-size:21px; font-weight:800; text-align:center; margin:16px 0; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .tm-ops { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tm-op { display:flex; align-items:center; gap:12px; text-align:left; background:linear-gradient(180deg,#1f3c88,#14285c); color:#fff; border:2px solid #4f6fc7; border-radius:16px; padding:14px; font-size:16.5px; font-weight:800; min-height:64px; transition:transform .1s, background .2s; }
+  .tm-op:hover:not(:disabled) { transform:scale(1.02); border-color:#ffd54f; }
+  .tm-op i { font-style:normal; width:34px; height:34px; border-radius:50%; background:#ffd54f; color:#3d2a00; display:flex; align-items:center; justify-content:center; flex:none; font-weight:900; }
+  .tm-op.sel { background:linear-gradient(180deg,#f5b301,#c98a00); color:#2b1d00; border-color:#fff; }
+  .tm-op.fora { visibility:hidden; }
+  .tm-op:disabled { cursor:default; }
+  .tm-barra { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .tm-res { text-align:center; padding:30px 10px; }
+  .tm-res .big { font-size:64px; }
+  .tm-res h2 { font-size:30px; margin:8px 0; }
+  .tm-pisca-ok { animation:okFlash .6s 3; } @keyframes okFlash { 50% { box-shadow:0 0 0 12px rgba(102,187,106,.6); } }
+  @media (max-width:600px) { .tm-ops { grid-template-columns:1fr; } .tm-perg { font-size:18px; } }
   footer { text-align:center; color:var(--gray); font-size:12.5px; font-weight:600; padding:10px 16px 28px; }
 </style>
 </head>
@@ -288,6 +343,7 @@
       <div class="mimos-tit">🎁 Vitrine de mimos</div>
       <div id="carrossel" class="carrossel"><div class="mimo ativo"><span class="m-ic">🎁</span><div><b>Carregando mimos…</b><small>&nbsp;</small></div></div></div>
       <div id="pontinhos" class="pontinhos"></div>
+      <div id="tmPromo" class="tm-promo hide"><div class="tm-p-top"><span class="tm-logo">🏆 Tech<b>Mirim</b></span><span id="tmPromoRod" class="tm-p-rod">Toda semana</span></div><div class="tm-p-sub">O show de perguntas da tecnologia: 3 perguntas por semana valendo até 2 ⭐!</div><div id="tmPromoRank" class="tm-p-rank"></div></div>
     </div>
     <div class="entrar-col">
       <div class="card login-card">
@@ -317,9 +373,10 @@
       </div>
       <div id="progresso" class="prog"></div>
     </div>
-    <div id="abasAluno" class="abas hide"><button id="abaMapas" class="ativa" onclick="abaAluno('mapas')">📋 Meus mapas</button><button id="abaPontos" onclick="abaAluno('pontos')">⭐ Pontos e mimos</button></div>
+    <div id="abasAluno" class="abas hide"><button id="abaMapas" class="ativa" onclick="abaAluno('mapas')">📋 Meus mapas</button><button id="abaPontos" onclick="abaAluno('pontos')">⭐ Pontos e mimos</button><button id="abaTM" onclick="abaAluno('tm')">🏆 TechMirim</button></div>
     <div id="listaTemas"></div>
     <div id="lojaAluno" class="hide"></div>
+    <div id="tmAluno" class="hide"></div>
   </section>
 
   <!-- MAPA DO TEMA -->
@@ -369,10 +426,10 @@
   <section id="vPainel" class="hide">
     <div class="card">
       <h2 style="font-size:20px">Painel do professor</h2>
-      <div class="abas" style="margin:14px 0 4px"><button id="abaPMapas" class="ativa" onclick="abaProf('mapas')">📋 Mapas</button><button id="abaPPontos" onclick="abaProf('pontos')">⭐ Pontos</button></div>
+      <div class="abas" style="margin:14px 0 4px"><button id="abaPMapas" class="ativa" onclick="abaProf('mapas')">📋 Mapas</button><button id="abaPPontos" onclick="abaProf('pontos')">⭐ Pontos</button><button id="abaPTM" onclick="abaProf('tm')">🏆 TechMirim</button></div>
       <div class="row">
         <div style="flex:1;min-width:140px"><label>Série</label><select id="pSerie" onchange="trocaSerie()"></select></div>
-        <div style="flex:1;min-width:120px"><label>Turma</label><select id="pTurma"></select></div>
+        <div id="boxTurma" style="flex:1;min-width:120px"><label>Turma</label><select id="pTurma"></select></div>
         <div id="boxTema" style="flex:2;min-width:220px"><label>Tema</label><select id="pTema"></select></div>
         <div><button id="btnVer" class="btn" onclick="carregar()">Ver respostas</button></div>
       </div>
@@ -386,6 +443,7 @@
 
 <footer>Colégio Shunji Nishimura · Laboratório de Robótica · 2027</footer>
 <div id="avisoSair" class="aviso-sair hide"><div class="card"><div style="font-size:42px">👀</div><h3>Você ainda está aí?</h3><p class="muted">Por segurança, vamos sair da sua conta em <b id="avisoSeg">15</b> segundos.</p><div class="row" style="justify-content:center"><button class="btn" onclick="reiniciarInatividade()">Continuar</button><button class="btn sec" onclick="sair()">Sair agora</button></div></div></div>
+<div id="tmShow" class="tm-show hide"></div>
 <div id="toast" class="toast"><img src="data:image/webp;base64,UklGRtQIAABXRUJQVlA4IMgIAAAQIwCdASpwAHAAPpVAmkklo6KhKTtskLASiWMA0IicCSPT8ivmHnk7gljo/6zwx8lHwn9b40bQTHKyF4ATo+0IgHVUXzH1L/7X6HOfp6m9hL9fetn6T/7Rt1MJUEjIlWbz+vtn01UHSPGOQCADF5T9wEiljusKa2cF2n4O2NTJIaV9TGzfOXDhL/d2qgl9Dht9NNsVnCh+/4Zx7fWrMFPmWbFvqn0ojpYDurqPJHG2F5HYkJZ/8+CIrizz336yeMCHHDPtTcO+4YbDqqWn9/n0MN+4sNpBPXYvIgsUTS3Los1r//cd0Og8nIFYl34od2/zxc1wUPpE1LHWIz/73l+BJSMJyfvzoukSDYLOjs3btpo3LFC7Vtvum+pQ1XJfPS4AAP78kv+54Ktj7SG58w5/325vh2+17Dx/o42rrF3dROASe1zgAaLyqjs+2aDctJS37MmtYprviiMWqrvBzRp5GkosBofjAffrtcM/+W9VOlrBytx042HbS5W2I43MAtJtKgPSuBfI2TVCcKMWC2u5723ejxGGgWQSGORx0EoaTw022VwRyiwfBKxDPk0ebChLbR2FgJDs9sc7H0wxvSVdpm2ntHRp6qb1XZoLoPjROLJclC+koUxuAk71U/nHS/BlvdBmbibuiZGyeL9/W41M4iLHi07i0k/4+SpOh0yYHPgABAL8khNb9bcMcUZ/HBwmTSFS2gImQvhlrMVn5uNu27zlJSy8yP1taR0A6eFKAhqgPhAAhradcVjfuprJ2sXGgh+nrDCaNsCs7DMxtmlot0HcJWV5VlssjhFocIgfQAUlNNQKABCyeUP0S3as2Wm1mQ2sxaat0dugl0rzl1a5464NmZ/SjYimbz1flMcIK7WYO+9LmHPydu56nBGFZKW6stF85eY86yS9FpZ6lVSoIE002HHY1wtSDdszzMs8/9+EhybJ6iXaC/vSkbtTdGZxTxUd4Hssbg85paVk6wGatt205urQ5DfsPt+vVMPu3UhoTjZUODBZ5M7uUigbJSQtPlnJ16vWED7K7VcHq59KvEwl8toazB91ax3fRKGI9xdmw5bXXmE1rsY2i9rQIDz9udUDieIgtg26bBMqyejJy9eg7WEbwuDdIbbE20TF16rVb/rWD0TQC0YjK3TORzhYj9a1OqrSu0T+KncxS3z6ccVkpc0+hTDgZseWDRYKQF/wcRX1vqY6dFrZ73pvZTcz1XLpAsOUghquX9aW1sa6bd2mt+MFkrnNIpLGC6TqLV8F+iV7uN4Vgo1ilpc0olrC02qV/JA8ykaOgCfoIc/lUhUmLAuPwe1bSoDHNl9MD8esLOwiqoWE4eU3i8Te4D4rAfHAnXP6NCxLVBUA1/86JDrB214/Xmidj5eZou1W7T3gCcoZExzfSKpqmc+4h7vPkSkaK+2SPGMdyZRoTH7BMwWWLvNpSMIzo3kHp+xSAYlYJMcQJMyw8ctKxDak2IM7lBDVzS8LGy45W+rPxWwO8WeNRYtgPQMd9kB0XEC6pRHlURTyvorKazLfor8RFbydmAL+AUf4STL2tWTXAIz63RJ7REB5m8CCOudiW84ZvL7Wx+e0RCf6yzNELCyr/s+uT6NGFV9j11OW7NRq0hxMtzPwhb21J4TK1wZiUwQcpmY4iLXc+krgtqD9bh97X0nkUB/+8kmnF1D/NP+2dNuvYculcP3nAZxlwBpVdtCfHCg9HFUXCcZaD0XJ0ynz4UIiM70tmstwv1p3iuQViRJ9RlnbFytdhEmbQOP/P99FINQRU6R+l0eWwIJtinuzUmGlKCxfGq63Y/9bs524W1yHIRR+M0/64YRo/UOfYn4cKG2XTRUJI+rSSxCnCFtoHNg0/VQYfQlItbYFChBPM9IL1sb/4JumzilouXG4xcNdNmefqmTdwsweKoFMkQc9FClxxEkhcEUxBMn+ylIyTop5pSoPobPoX6+70cYnbglosGhgckGtrbfzhJ0QwtXLFJ4GisohShQvQWTnKzI3sysUD7QVYhLxeizy/cIzciuJvnXaFadTIIx39c12eeLB2fkqrbux04AADHutGLHJtrqfPTQmUVLj9+R+d4kR6d/MsClGZr+q5rzSPoEWZ3Vyw2l+QNPORRUmsW6mfLoG3TEju/Q8mbWM5YeNHRuv5vQn0MIqL0LeuJoa/Rj8XW9rFsN3NL/3MVrzscisQ10Uy7KAn0Z9eEDlD8y7NEC6OHh4we24TPC9qQ9xKo4BRtPbNvN5xYJUpvKDm+UU6TRm5dhgACOmgAp2HbgusdCluA34fj86YfDlYCeKdyo+GvgZEVMFGhKsOpCTRSQEoeePXsg+aH1pINHp+y4OG6kp7y1WpcwNR+Gx+TlPrEVOb014LMsZ57jVlPT7sw76s7pmuMP8yZiLCo9DvjEJUP+deibkafJDqQxP6FfNi1ERVe7EKQhErpoEsrEq+FQfgYX9VjPu/q+4huTfjwrdhZWqE6McBojS6qPNEnDNpMncFORylzC4ntfD3KzEXOfaSPmweBZE1yH6QWfLv82tHMn51Bunfxx3cQ5v3z9/gAordtMzGkvnqixe3tdUepSQ8g9DNNbMw0F4oqRr+u4QezGi4Oo/v4nUg2+fj7i6oLux7f3UqcVZmIbsxuhHf/fCxBkc5MPvQz69gxwLFaB1pBd0JPgK6i0QnHxI0N0c0oO6vRKYHnTVLz/kfkVgQyR4ZPX5CHyMWiPhMuI8rabh5au98NN7tnhs89bUyZa4XhaIZz21bNEExdkSz2MuaPh9M0VJs6NanmKBta86NXScJTENh6u2KLiXdwg31K860mMTPLKBtx/uB84Mpv8zhUgxcs5IYBlPUmG9lezX0KPkE/ZIH79EQ7UwYY66nCRsKELZe/7qLIybRwwQyQu0LMXYTRngxrQAgIMh8yWHh3mXpWKBWBstKbYe0d3TgZS5hGHDP+TB7sr36KeLEq7PGf0P5UhKbJEhufdnkyYjjxkjgrOOpkGU0k7jA4xY82AA" alt=""><span>Mapa salvo! Mandou bem 👏</span></div>
 
 <script>
@@ -433,7 +491,7 @@
   }
   function falha(alvo, btn) { return e => { if (btn) carregando(btn, false); $(alvo).textContent = (e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'Erro de conexão. Tente de novo.'; }; }
   function limparLogin() { ['id','senha','pSenha'].forEach(x => $(x).value = ''); $('erroLogin').textContent = ''; $('erroProf').textContent = ''; }
-  function sair() { aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
+  function sair() { aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('tmAluno').replaceChildren(); tmFechar(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
   window.addEventListener('pageshow', limparLogin);
   function toast(msg) { const t = $('toast'); t.querySelector('span').textContent = msg || 'Mapa salvo! Mandou bem 👏'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
 
@@ -446,7 +504,7 @@
     $('dataHoje').textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
   }
   relogio(); setInterval(relogio, 15000);
-  const FRASES = ['Olá! Vamos registrar o que você aprendeu?', 'Já conferiu quantos pontos você tem? ⭐', 'Cada mapa preenchido vale pontos! 📋', 'Olhe a vitrine: qual mimo você quer? 🎁', 'Sua trilha está te esperando! 🎲'];
+  const FRASES = ['Olá! Vamos registrar o que você aprendeu?', 'Já conferiu quantos pontos você tem? ⭐', 'Cada mapa preenchido vale pontos! 📋', 'Olhe a vitrine: qual mimo você quer? 🎁', 'Sua trilha está te esperando! 🎲', 'Já jogou o TechMirim desta semana? 🏆'];
   let __fr = 0;
   setInterval(() => { if ($('vLogin').classList.contains('hide')) return; const b = $('balaoTxt'); b.style.opacity = 0; setTimeout(() => { __fr = (__fr + 1) % FRASES.length; b.textContent = FRASES[__fr]; b.style.opacity = 1; }, 300); }, 5000);
   const ICONES = ['🍬','🎨','🎵','🍫','🖊️','🎮','🏅','🧃','📒','🔑'];
@@ -471,7 +529,8 @@
     $('carrossel').querySelectorAll('.mimo').forEach((e, k) => e.classList.toggle('ativo', k === i));
     $('pontinhos').querySelectorAll('i').forEach((e, k) => e.classList.toggle('ativo', k === i));
   }
-  api().withSuccessHandler(vitrineMimos).withFailureHandler(() => vitrineMimos(null)).vitrine();
+  api().withSuccessHandler(v => { vitrineMimos(v); tmPromo(v.tm); }).withFailureHandler(() => vitrineMimos(null)).vitrine();
+  setInterval(() => { if (!$('vLogin').classList.contains('hide')) api().withSuccessHandler(v => tmPromo(v.tm)).withFailureHandler(() => {}).vitrine(); }, 300000);
   function verSenha() { const s = $('senha'); s.type = s.type === 'password' ? 'text' : 'password'; $('btnOlho').textContent = s.type === 'password' ? '👁️' : '🙈'; }
   $('id').addEventListener('keydown', e => { if (e.key === 'Enter') $('senha').focus(); });
 
@@ -595,8 +654,9 @@
   let __rz; window.addEventListener('resize', () => { clearTimeout(__rz); __rz = setTimeout(() => { if (aluno && !$('vTemas').classList.contains('hide')) renderTemas(); }, 250); });
 
   function abaAluno(q) {
-    $('abaMapas').classList.toggle('ativa', q === 'mapas'); $('abaPontos').classList.toggle('ativa', q === 'pontos');
-    $('listaTemas').classList.toggle('hide', q !== 'mapas'); $('lojaAluno').classList.toggle('hide', q !== 'pontos');
+    $('abaMapas').classList.toggle('ativa', q === 'mapas'); $('abaPontos').classList.toggle('ativa', q === 'pontos'); $('abaTM').classList.toggle('ativa', q === 'tm');
+    $('listaTemas').classList.toggle('hide', q !== 'mapas'); $('lojaAluno').classList.toggle('hide', q !== 'pontos'); $('tmAluno').classList.toggle('hide', q !== 'tm');
+    if (q === 'tm') { tmEst = aluno.tm; renderTM(); tmAtualizar(); }
   }
   function renderPontos() {
     const p = aluno.pontos;
@@ -688,6 +748,158 @@
       .salvarMapa(cred[0], cred[1], temaAtual.tema, niveis, checks, $('mCom').value);
   }
 
+  /* ---- TechMirim (quiz estilo Show do Milhão) ---- */
+  const MED = ['🥇','🥈','🥉'];
+  let __tmRank = [], __tmRi = 0, __tmRt;
+  function tmPromo(lista) {
+    const box = $('tmPromo'); if (!box) return;
+    if (!lista) { box.classList.add('hide'); return; }
+    box.classList.remove('hide');
+    const ativas = lista.filter(x => x.rodada > 0);
+    $('tmPromoRod').textContent = ativas.length ? '🔴 Rodada no ar!' : 'Toda semana';
+    $('tmPromoRod').classList.toggle('hide', false);
+    __tmRank = lista.filter(x => x.top.length);
+    clearInterval(__tmRt);
+    const mostra = () => {
+      const r = $('tmPromoRank');
+      if (!__tmRank.length) { r.replaceChildren(el('div', {class:'s'}, '🏆 Ranking'), el('div', {class:'l'}, el('span', null, 'Seja o primeiro TechMirim da sua série! 🚀'))); return; }
+      const x = __tmRank[__tmRi % __tmRank.length]; __tmRi++;
+      r.style.opacity = 0;
+      setTimeout(() => { r.replaceChildren(el('div', {class:'s'}, '🏆 Top 3 · ' + x.serie), el('div', {class:'l'}, x.top.map((t, i) => el('span', null, `${MED[i]} ${t.nome} · ${fmtPts(t.pts)} ⭐`)))); r.style.opacity = 1; }, 300);
+    };
+    mostra(); __tmRt = setInterval(mostra, 4500);
+  }
+
+  let tmEst = null, tmQ = null, tmEscolha = -1, tmTick = null, tmFim = 0, tmEnviando = false;
+  function renderTM() {
+    const box = $('tmAluno'); box.replaceChildren();
+    const e = tmEst;
+    if (!e) { box.appendChild(el('div', {class:'card muted'}, 'TechMirim indisponível no momento.')); return; }
+    const cab = el('div', {class:'card tm-card'},
+      el('div', {class:'tm-p-top'}, el('span', {class:'tm-logo'}, '🏆 Tech', el('b', null, 'Mirim')), e.ativo ? el('span', {class:'tm-p-rod'}, 'Rodada ' + e.rodada) : null),
+      el('p', {class:'muted', style:'margin:6px 0 0'}, `O show de perguntas da tecnologia! Toda semana o professor libera 3 perguntas: duas valem 0,5 ⭐ e a última vale 1 ⭐. Você tem ${e.segundos} segundos para cada uma e pode usar as Cartas (elimina 2 alternativas erradas) uma vez por rodada.`));
+    if (!e.ativo) {
+      cab.appendChild(el('div', {class:'tm-degrau', style:'margin-top:14px'}, '⏳ Nenhuma rodada aberta agora. Fique de olho: o professor libera uma nova toda semana!'));
+    } else {
+      const esc = el('div', {class:'tm-escada'});
+      const ic = {nova:'⬜', aberta:'⏱️', certa:'✅', errada:'❌', tempo:'⌛'};
+      const atual = e.perguntas.find(p => p.status === 'aberta' || p.status === 'nova');
+      e.perguntas.slice().reverse().forEach((p, k) => {
+        const i = e.perguntas.length - k;
+        esc.appendChild(el('div', {class:'tm-degrau ' + p.status + (atual === p ? ' atual' : '')}, el('span', null, ic[p.status]), el('span', null, i === e.perguntas.length ? `Pergunta ${i} · a pergunta valendo mais!` : `Pergunta ${i}`), el('span', {class:'v'}, (p.status === 'certa' ? '+' : '') + fmtPts(p.valor) + ' ⭐')));
+      });
+      cab.appendChild(esc);
+      if (e.concluida) cab.appendChild(el('div', {class:'tm-degrau', style:'justify-content:center'}, `🎉 Rodada concluída! Você fez ${fmtPts(e.ptsRodada)} de ${fmtPts(e.maxRodada)} pontos. Volte na próxima semana!`));
+      else cab.appendChild(el('div', {style:'text-align:center'}, el('button', {class:'btn gold grande', onclick:tmJogar}, atual && atual.status === 'aberta' ? '▶ Continuar pergunta' : (e.perguntas.some(p => p.status !== 'nova') ? '▶ Próxima pergunta' : '▶ Jogar agora'))));
+    }
+    box.appendChild(cab);
+    const rk = el('div', {class:'tm-rank'});
+    if (!e.top.length) rk.appendChild(el('div', null, '🚀 Ninguém pontuou ainda. Seja o primeiro!'));
+    e.top.forEach((t, i) => rk.appendChild(el('div', {class: t.eu ? 'eu' : ''}, el('span', {class:'med'}, MED[i]), el('span', null, t.nome + (t.eu ? ' (você)' : '')), el('span', {class:'p'}, fmtPts(t.pts) + ' ⭐'))));
+    box.appendChild(el('div', {class:'card'}, el('h3', {style:'margin-bottom:10px'}, `🏆 Ranking TechMirim · ${e.serie}`), rk,
+      el('p', {class:'muted', style:'margin:12px 0 0'}, e.posicao ? `Você está em ${e.posicao}º lugar de ${e.participantes}, com ${fmtPts(e.meusPontos)} pontos no TechMirim.` : 'Acerte perguntas para entrar no ranking!')));
+  }
+  function tmJogar() {
+    const show = $('tmShow'); show.classList.remove('hide');
+    show.replaceChildren(el('div', {class:'tm-in tm-res'}, el('div', {class:'big'}, '🎬'), el('h2', null, 'Preparando a pergunta…')));
+    api().withSuccessHandler(q => { tmQ = q; tmEscolha = -1; tmPergunta(); })
+      .withFailureHandler(err => { tmFechar(); toast((err && err.message) || 'Erro'); }).tmJogar(cred[0], cred[1]);
+  }
+  function tmPergunta() {
+    const q = tmQ, show = $('tmShow');
+    const C = 2 * Math.PI * 32;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('width', '74'); svg.setAttribute('height', '74');
+    const fundo = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); [['cx',37],['cy',37],['r',32],['fill','none'],['stroke','rgba(255,255,255,.15)'],['stroke-width',7]].forEach(([k, v]) => fundo.setAttribute(k, v));
+    const anel = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); [['cx',37],['cy',37],['r',32],['fill','none'],['stroke','#ffd54f'],['stroke-width',7],['stroke-linecap','round'],['stroke-dasharray',C]].forEach(([k, v]) => anel.setAttribute(k, v));
+    svg.append(fundo, anel);
+    const num = el('b', null, String(q.restante));
+    const timer = el('div', {class:'tm-timer'}, svg, num);
+    const ops = el('div', {class:'tm-ops'});
+    q.opcoes.forEach((t, i) => ops.appendChild(el('button', {class:'tm-op' + (q.escondidas.indexOf(i) >= 0 ? ' fora' : ''), 'data-i':i, onclick:() => tmMarcar(i)}, el('i', null, 'ABCD'[i]), el('span', null, t))));
+    const btnCartas = el('button', {class:'btn sec', onclick:tmCartas}, '🃏 Cartas (elimina 2)');
+    if (!q.ajudaDisponivel || q.escondidas.length) btnCartas.classList.add('hide');
+    const btnOk = el('button', {class:'btn gold grande', id:'tmOk', onclick:tmConfirmar, disabled:'disabled'}, 'Está certo disso? ✔ Confirmar');
+    show.replaceChildren(el('div', {class:'tm-in'},
+      el('div', {class:'tm-hd'}, el('div', null, el('div', {class:'tm-logo'}, '🏆 Tech', el('b', null, 'Mirim')), el('div', {style:'font-weight:800;opacity:.85'}, `Rodada ${q.rodada} · Pergunta ${q.ordemNaRodada} de ${q.total} · vale ${fmtPts(q.valor)} ⭐`)), timer),
+      el('div', {class:'tm-perg'}, q.pergunta), ops,
+      el('div', {class:'tm-barra'}, btnCartas, btnOk)));
+    tmFim = Date.now() + q.restante * 1000;
+    clearInterval(tmTick);
+    const passo = () => {
+      const s = Math.max(0, Math.ceil((tmFim - Date.now()) / 1000));
+      num.textContent = s; anel.setAttribute('stroke-dashoffset', String(C * (1 - s / q.segundos)));
+      timer.classList.toggle('alerta', s <= 5);
+      if (s <= 0) { clearInterval(tmTick); tmEnviar(-1); }
+    };
+    passo(); tmTick = setInterval(passo, 250);
+  }
+  function tmMarcar(i) {
+    if (tmEnviando) return;
+    tmEscolha = i;
+    $('tmShow').querySelectorAll('.tm-op').forEach(b => b.classList.toggle('sel', Number(b.dataset.i) === i));
+    $('tmOk').disabled = false;
+  }
+  function tmConfirmar() { if (tmEscolha >= 0) tmEnviar(tmEscolha); }
+  function tmCartas(ev) {
+    const b = ev.currentTarget; carregando(b, true, 'Embaralhando…');
+    api().withSuccessHandler(r => { b.classList.add('hide'); r.escondidas.forEach(i => { const o = $('tmShow').querySelector(`.tm-op[data-i="${i}"]`); if (o) o.classList.add('fora'); if (tmEscolha === i) { tmEscolha = -1; $('tmOk').disabled = true; } }); })
+      .withFailureHandler(err => { carregando(b, false); toast((err && err.message) || 'Erro'); }).tmAjuda(cred[0], cred[1], tmQ.n);
+  }
+  function tmEnviar(i) {
+    if (tmEnviando) return; tmEnviando = true;
+    clearInterval(tmTick);
+    $('tmShow').querySelectorAll('.tm-op').forEach(b => b.disabled = true);
+    const ok = $('tmOk'); if (ok) carregando(ok, true, 'Conferindo…');
+    api().withSuccessHandler(r => {
+      tmEnviando = false; tmEst = r.estado; aluno.tm = r.estado; aluno.pontos = r.saldo; renderPontos(); renderTM();
+      const fim = r.estado.concluida;
+      const msg = r.acertou ? ['🎉', 'Certa resposta!', `+${fmtPts(r.pontos)} ⭐ para você`] : r.tempo || i < 0 ? ['⌛', 'O tempo acabou!', 'Essa não valeu ponto'] : ['😬', 'Que pena, não foi dessa vez!', 'Continue estudando: a próxima é sua!'];
+      $('tmShow').replaceChildren(el('div', {class:'tm-in tm-res' + (r.acertou ? ' tm-pisca-ok' : '')},
+        el('div', {class:'big'}, msg[0]), el('h2', null, msg[1]), el('p', {style:'font-weight:800;font-size:18px;opacity:.9'}, msg[2]),
+        fim ? el('p', {style:'font-weight:800'}, `Rodada concluída: ${fmtPts(r.estado.ptsRodada)} de ${fmtPts(r.estado.maxRodada)} pontos.`) : null,
+        el('div', {class:'tm-barra'}, fim ? el('button', {class:'btn gold grande', onclick:tmFechar}, '🏆 Ver ranking') : el('button', {class:'btn gold grande', onclick:tmJogar}, '▶ Próxima pergunta'),
+          fim ? null : el('button', {class:'btn sec', onclick:tmFechar}, 'Sair do jogo'))));
+    }).withFailureHandler(err => { tmEnviando = false; tmFechar(); toast((err && err.message) || 'Erro'); tmAtualizar(); }).tmResponder(cred[0], cred[1], tmQ.n, i);
+  }
+  function tmFechar() { clearInterval(tmTick); $('tmShow').classList.add('hide'); $('tmShow').replaceChildren(); }
+  function tmAtualizar() { if (cred) api().withSuccessHandler(e => { tmEst = e; aluno.tm = e; renderTM(); }).withFailureHandler(() => {}).tmEstado(cred[0], cred[1]); }
+
+  /* ---- professor: TechMirim ---- */
+  function carregarTM() {
+    $('erroPainel').textContent = ''; $('painelRes').replaceChildren(el('div', {class:'card muted'}, 'Carregando…'));
+    api().withSuccessHandler(renderTMProf).withFailureHandler(falha('erroPainel')).tmPainel(senhaProf, $('pSerie').value);
+  }
+  function renderTMProf(d) {
+    const out = $('painelRes'); out.replaceChildren();
+    const serie = $('pSerie').value;
+    if (!d.rodadas.length) { out.appendChild(el('div', {class:'card'}, el('h3', null, '🏆 TechMirim'), el('p', {class:'muted'}, `Nenhuma pergunta cadastrada para ${serie} na aba TechMirim da planilha.`))); return; }
+    const sel = el('select', null, ...d.rodadas.map(r => el('option', {value:r.rodada}, `Rodada ${pad(r.rodada)}${r.usada ? ' ✓ já usada' : ''} (${r.perguntas} perguntas)`)));
+    sel.value = String(d.proxima || d.rodadas[0].rodada);
+    const btn = el('button', {class:'btn gold'}, '🔓 Liberar rodada');
+    btn.onclick = () => { carregando(btn, true, 'Liberando…'); api().withSuccessHandler(x => { toast(`Rodada ${sel.value} no ar! 🏆`); renderTMProf(x); }).withFailureHandler(falha('erroPainel', btn)).tmLiberar(senhaProf, serie, Number(sel.value)); };
+    const fechar = el('button', {class:'btn sec'}, '🔒 Encerrar rodada');
+    fechar.onclick = () => api().withSuccessHandler(x => { toast('Rodada encerrada 🔒'); renderTMProf(x); }).withFailureHandler(falha('erroPainel')).tmLiberar(senhaProf, serie, 0);
+    const usadas = d.rodadas.filter(r => r.usada).length;
+    out.appendChild(el('div', {class:'card'}, el('h3', null, `🏆 TechMirim – ${serie}`),
+      el('div', {class:'lib-linha', style:'margin-top:10px'}, d.atual ? el('span', {class:'tag lib'}, `Rodada ${pad(d.atual)} no ar desde ${d.desde}`) : el('span', {class:'tag pend'}, '🔒 Nenhuma rodada aberta'), d.atual ? fechar : null),
+      el('div', {class:'row', style:'margin-top:12px;align-items:center'}, el('div', {style:'flex:1;min-width:220px'}, sel), btn),
+      el('p', {class:'muted', style:'margin:10px 0 0'}, `${usadas} de ${d.rodadas.length} rodadas já usadas. A rodada fica aberta até você liberar outra ou encerrar. Cada aluno responde 1 vez, com ${d.segundos} s por pergunta; os pontos entram sozinhos no saldo.`)));
+    if (d.atual) {
+      const gab = el('details', {class:'recolhe card'}, el('summary', null, el('b', null, '🔑 Perguntas e gabarito da rodada (não projete esta parte!)')),
+        ...d.perguntas.map(q => el('p', {style:'margin:10px 0 0'}, el('b', null, `${q.n}. (${fmtPts(q.valor)} ⭐) `), q.pergunta, el('br'), el('span', {class:'ok'}, '✔ ' + q.certa))));
+      out.appendChild(gab);
+      const tb = el('tbody');
+      d.alunos.forEach(a => tb.appendChild(el('tr', null, el('td', null, nomeBonito(a.nome)), el('td', null, String(a.turma || '')), el('td', null, `${a.respondidas}/${d.perguntas.length}`), el('td', null, String(a.acertos)), el('td', null, el('b', {style:'color:#8a5a00'}, fmtPts(a.pts) + ' ⭐')))));
+      const jog = d.alunos.filter(a => a.respondidas).length;
+      out.appendChild(el('div', {class:'card scroll'}, el('h3', {style:'margin-bottom:10px'}, `Rodada ${pad(d.atual)} · ${jog} de ${d.alunos.length} alunos jogaram`),
+        el('table', null, el('thead', null, el('tr', null, el('th', null, 'Aluno'), el('th', null, 'Turma'), el('th', null, 'Respondidas'), el('th', null, 'Acertos'), el('th', null, 'Pontos'))), tb)));
+    }
+    const rk = el('div', {class:'tm-rank'});
+    if (!d.ranking.length) rk.appendChild(el('div', null, 'Ninguém pontuou ainda.'));
+    d.ranking.forEach((r, i) => rk.appendChild(el('div', null, el('span', {class:'med'}, MED[i] || (r.pos + 'º')), el('span', null, `${nomeBonito(r.nome)} · ${r.turma}`), el('span', {class:'p'}, `${fmtPts(r.pts)} ⭐ · ${r.acertos} acerto${r.acertos === 1 ? '' : 's'}`))));
+    out.appendChild(el('div', {class:'card'}, el('h3', {style:'margin-bottom:10px'}, `🏅 Ranking geral do ano – ${serie} (top 10)`), rk));
+  }
+
   /* ---- professor ---- */
   function entrarProf() {
     const s = $('pSenha').value.trim(); $('erroProf').textContent = '';
@@ -701,6 +913,7 @@
     opt($('pTurma'), [{value:'', label:'Todas'}].concat((opcoes.turmas[s] || []).sort().map(t => ({value:t, label:t}))));
     opt($('pTema'), (opcoes.temas[s] || []).map(t => ({value:t.tema, label:`Tema ${pad(t.tema)} – ${t.titulo}`})));
     carregarLib();
+    if (modoProf === 'tm' && senhaProf) carregarTM();
   }
   // Liberação do mapa: por turma, vale só no dia (fecha sozinha à meia-noite); liberar outro fecha o anterior
   function carregarLib() {
@@ -728,13 +941,15 @@
   let modoProf = 'mapas';
   function abaProf(q) {
     modoProf = q;
-    $('abaPMapas').classList.toggle('ativa', q === 'mapas'); $('abaPPontos').classList.toggle('ativa', q === 'pontos');
+    $('abaPMapas').classList.toggle('ativa', q === 'mapas'); $('abaPPontos').classList.toggle('ativa', q === 'pontos'); $('abaPTM').classList.toggle('ativa', q === 'tm');
+    $('boxTurma').classList.toggle('hide', q === 'tm');
     $('boxTema').classList.toggle('hide', q !== 'mapas');
     $('boxLib').classList.toggle('hide', q !== 'mapas'); if (q === 'mapas') carregarLib();
-    $('btnVer').textContent = q === 'mapas' ? 'Ver respostas' : 'Ver pontos';
+    $('btnVer').textContent = q === 'mapas' ? 'Ver respostas' : q === 'tm' ? 'Ver TechMirim' : 'Ver pontos';
     $('painelRes').replaceChildren(); $('erroPainel').textContent = '';
+    if (q === 'tm') carregarTM();
   }
-  function carregar() { if (modoProf === 'mapas') carregarPainel(); else carregarPontos(); }
+  function carregar() { if (modoProf === 'mapas') carregarPainel(); else if (modoProf === 'tm') carregarTM(); else carregarPontos(); }
   function carregarPontos() {
     $('erroPainel').textContent = ''; $('painelRes').replaceChildren(el('div', {class:'card muted'}, 'Carregando…'));
     api().withSuccessHandler(renderPontosTurma).withFailureHandler(falha('erroPainel')).pontosTurma(senhaProf, $('pSerie').value, $('pTurma').value);
