@@ -209,6 +209,52 @@
   details.recolhe > summary::-webkit-details-marker { display:none; }
   details.recolhe > summary::before { content:'▸ '; }
   details.recolhe[open] > summary::before { content:'▾ '; }
+  /* ---------- tela de entrada (totem) ---------- */
+  .entrada { display:grid; grid-template-columns:1.15fr 1fr; gap:18px; align-items:stretch; }
+  .vitrine { position:relative; overflow:hidden; border-radius:var(--r); padding:26px; color:#fff; background:linear-gradient(150deg,#163a5f 0%,#102a43 55%,#0d3b33 100%); box-shadow:var(--sh); }
+  .vitrine h2 { font-size:30px; font-weight:900; margin:14px 0 6px; position:relative; }
+  .v-sub { opacity:.85; margin:0 0 16px; font-weight:600; position:relative; }
+  .brilha { background:linear-gradient(90deg,#ffd54f,#ffb300,#ffe082,#ffd54f); background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:brilhoTxt 3s linear infinite; }
+  @keyframes brilhoTxt { to { background-position:300% 0; } }
+  .v-topo { display:flex; justify-content:space-between; align-items:center; position:relative; }
+  .relogio b { font-size:34px; font-weight:900; letter-spacing:1px; display:block; line-height:1; }
+  .relogio span { font-size:13px; opacity:.8; font-weight:700; }
+  .v-selo { background:rgba(255,255,255,.12); padding:6px 12px; border-radius:999px; font-weight:800; font-size:13px; }
+  .passos { display:grid; gap:8px; position:relative; }
+  .passo { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:10px 12px; animation:entra .6s both; }
+  .passo:nth-child(2) { animation-delay:.15s; } .passo:nth-child(3) { animation-delay:.3s; }
+  .passo b { font-size:22px; } .passo span { flex:1; font-weight:700; font-size:14.5px; }
+  .passo em { font-style:normal; font-weight:900; color:#ffd54f; white-space:nowrap; }
+  @keyframes entra { from { opacity:0; transform:translateX(-14px); } }
+  .mimos-tit { margin:18px 0 8px; font-weight:900; font-size:13px; letter-spacing:.8px; text-transform:uppercase; opacity:.9; position:relative; }
+  .carrossel { position:relative; height:78px; }
+  .mimo { position:absolute; inset:0; display:flex; align-items:center; gap:14px; background:#fff; color:var(--ink); border-radius:16px; padding:12px 16px; opacity:0; transform:translateY(10px) scale(.98); transition:opacity .5s, transform .5s; }
+  .mimo.ativo { opacity:1; transform:none; }
+  .mimo .m-ic { font-size:30px; width:50px; height:50px; border-radius:14px; background:#fff4d6; display:flex; align-items:center; justify-content:center; flex:none; }
+  .mimo b { display:block; font-size:16.5px; font-weight:900; } .mimo small { color:var(--gray); font-weight:700; }
+  .mimo .m-custo { margin-left:auto; font-weight:900; font-size:20px; color:#8a5a00; white-space:nowrap; }
+  .pontinhos { display:flex; gap:6px; justify-content:center; margin-top:10px; position:relative; }
+  .pontinhos i { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.3); transition:all .3s; cursor:pointer; }
+  .pontinhos i.ativo { background:#ffd54f; width:22px; border-radius:4px; }
+  .engr { position:absolute; color:rgba(255,255,255,.06); font-size:180px; line-height:1; pointer-events:none; animation:gira 24s linear infinite; }
+  .engr.e1 { right:-50px; top:-60px; } .engr.e2 { right:70px; bottom:-90px; font-size:140px; animation-direction:reverse; animation-duration:18s; } .engr.e3 { left:-70px; bottom:40px; font-size:120px; animation-duration:30s; }
+  .entrar-col { display:flex; flex-direction:column; }
+  .login-card { flex:1; display:flex; flex-direction:column; justify-content:center; margin-bottom:10px; }
+  .balao span { display:block; font-weight:800; font-size:15px; color:var(--ink); transition:opacity .3s; } .balao small { display:block; font-weight:600; color:var(--gray); font-size:13px; margin-top:3px; }
+  .avatar.acena { animation:acena 2.6s ease-in-out infinite; transform-origin:50% 90%; }
+  @keyframes acena { 0%,60%,100% { transform:rotate(0); } 70% { transform:rotate(-7deg); } 80% { transform:rotate(6deg); } 90% { transform:rotate(-4deg); } }
+  .campo { position:relative; }
+  .campo .c-ic { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:18px; pointer-events:none; }
+  .campo input { padding-left:44px; font-size:18px; padding-top:15px; padding-bottom:15px; }
+  .campo input#id { text-transform:uppercase; letter-spacing:1px; font-weight:800; }
+  .olho { position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; font-size:18px; padding:6px 8px; border-radius:8px; }
+  .olho:hover { background:var(--soft); }
+  .btn.grande { font-size:18px; padding:16px 22px; }
+  .dica-seg { margin-top:14px; font-size:12.5px; color:var(--gray); font-weight:600; text-align:center; }
+  .aviso-sair { position:fixed; inset:0; background:rgba(16,42,67,.55); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
+  .aviso-sair .card { max-width:380px; text-align:center; }
+  .aviso-sair h3 { margin:6px 0; font-size:22px; }
+  @media (max-width:760px) { .entrada { grid-template-columns:1fr; } .entrar-col { order:-1; } .vitrine h2 { font-size:24px; } .relogio b { font-size:26px; } }
   footer { text-align:center; color:var(--gray); font-size:12.5px; font-weight:600; padding:10px 16px 28px; }
 </style>
 </head>
@@ -227,21 +273,38 @@
 
 <div class="conteudo">
 
-  <!-- LOGIN ALUNO -->
-  <section id="vLogin" class="login">
-    <div class="card">
-      <div class="boasvindas">
-        <img class="avatar" src="data:image/webp;base64,UklGRugIAABXRUJQVlA4INwIAABwJACdASpwAHAAPpVAmkmlo6IhKTbcULASiUAZoJtiIJT9u8IYUfbzseHvz8eHveVZcT9YMdnIv5BagXsjd7wBfWjviNTLvfy13g7UAP5R/YfQ5z5fTXsIfzj+69aH9zvZ7/bdvKvu4DarB5Wvwc8bYlI0q1IfR0sIXzxjAHtBJKkR5g2wGdMCXIPnYpY8RnnlG9o0KvCh0y6lZMENSxSIhjoLK/UrIDAZXhcdXnZ8a3XTMyKxy8n8Hc5p0PCKgTJsgwBEPY/qkJNKzezrpOXAEV7IkWr5GyR7g/te5SLMgIK688UabrncFcUsbrTcLVwyD/GLOt1M7e8EXQP+Qk3XHGtd2WiU0gGgmS8g9GEuN1TzWCX4VoCn6wRzML1QMDZBQ1V764Wk3FLktQAA/vy9C9r7X0eGLsOlqbobu1VPdu31RPf9vnJl8Q5Ktnd41h63RA0VCbK5txN6l+mCCFWqMM7iouOk1zJuXVZIEvOfabayVMuH46h2iVnZWhXvJovXTUw2ipJ0/6nLfcNbw6I/BSMa09OL8iBgv8Fyhb3u4DQSBBHXcVmwVTR+z2LtLeippTofEX0s9HcxPTFO1P1X87kZYdrRFiuEhoZAbrY9y7GP3ydrwrhMQhXem7X6y4lQ4SGFz8hSAM3qMtV4PQQinq71f13x3ODE3SjmtivR5xTQSesVMusB8tvUrYvaN6EkdOBIh2vCl+fSuq6ybSOnAn0EoUkWauk1bhEWXBzoWaX4NVsKPX0qsHcbfhvPB4J89B6zhGRDEEE/W36e+z/HPL3jyoOA1BqAa2woCaWFt73CqWmOJw/8nq0FbXXzU65Kd0k7lpigA+oLQ1GOdv0tJK5CF918dXBx/eguKVViGrJ2fncThltLCi5yLq4NMr/Hbvvkb8y1a6U28UPOfLzdtE9g6tEVbFrRKLtsmWD81u+ePpnHW8qjHmufcsJbXM+nHNPT6rWyFE37WCZ9NH/u0GrqM52m8kpBrxmceF9cgFuSzyIQVivhyAJWnGrmGq0IVFiqhhvRfZ2el7Ac5rIWeyB0A92PcFkbhFh7/WJsRkm+krW8Tneuq36eq3Z/KQkb5lh61ixbuCJ7eri+w00P35qLJw4gOeWJ5dBq/jqwxsr1Ff+iKFnDzzPgo5i//6yg9sAmSSOvT/Kw0ZgM69S1w/65DEu8iIztVq+aGqUY9pmu/8Ic+4B4pTYJ+cQx9jEw+UeTaA65Rqb2tj7uenlZgZrr3BCux0HY4sutmPXrPJqekAtNw0iY4A0V+3pdn+zx+y59QN3MCiFrscFGlyJgcTEp+VY3IeTbk2oEpr6N82RJNXecOOUKbWcxArbT6lDWHIBZKOAQrSEkjC9JN8RAHcKqmN/NpNQecyGpI3+1wZTdipfayBXm5sKfQd93q0pTvc2+qw9WAMBVNn2sV3Vk3CT1gh3mNM+NhVv86bHD2RJzBPupZ3vjhtkRLHv6MDDP8zI47eVzYGrsjQUqT7/AG1P3U3OFS5JfgGJ3+tnj0i2e3UIeANdPY/uA80AYX4+0bYVQN+EOjrW23K9Db/ycYUnrJrLMGvd9jN5Q8n8iTdCz0SK725wMqo23ji0gPYLWcvxgohQJMm9oKSS/T1CPYKcKJ+z/l9uC4vgPR1ERoTHooUkJh3I5zP349IVd8wEOt/PqdDwGg7Vwtq2VJi4XpXBG6L/jTxHcsiYQ06rPR+IUNt1ghBO9ig5gf34wHsxcEy3PlwlbgvG57Z5k/7T3zsqtqeXfuyU5K3mFACbhGtFZO/II1E4MT9u79f4PGl1tvuddrbMwWSicBqB3s3cktBV2Ob8GzQ9RhDVMpvj/gD1ltw/s2f8gcI5DUhDpWfrhhk5fAByvn0SrjmUslikI8wPwk9mJXh+G/4W/egQWTzKdvu6uBdYeU7QyyrEfeU44LWQpVcvmWsK5t3xjGMGOC8PpX8dGgIPzpBHfmDu1nWV5ouvUhsX9KkKwm5wbRPZqOFjv198xXDLh8VZ9+OP5B4AGbvciXhGDw0d9Ifa9nXfm5tfXDQNJaXb8KBVVSt0r7lMA8ZM7WUhL2PNsLLZ4vfLRyp8XW0BhdN71FLVwzvXWpvOAx0Rass8j778SQduJSWefcCnA8rAzWFSbk5diMxCqxoZvZH8WfQbxof0WugxoZAv9rRd6yWbFHFI5Y18ioIPdP4aE/i96Rdd97QBjWFhc41OVkDEziH8gxp+hDh8wYER3oo2z/NpHoX1/V8GFU/LmX77cosz/GGR1b88XgyHdWWw2v+zVGWM3z4W+9+8P3FIUbo22tV+z2GC0atajjvIJfOh8nfBaTYJMZ+/9sf10FnrAeBINf5mfaiQ+JDY1VsczEoIBiBGTRl7s40sgmDbhdOacvySjg8tvd/VjMQ0Z7AU6kngN1Km8E50mrBzM56Fqe1+vw8JaPX/WeaK0Q8praa122sgzPnyrJdxBENaXmu+q+XomGl4McoDWGPzSNuPnvgp/9AZAQcp8Z0K1DI1CoEY375Vn0nDnk+1vtjQS2vLdH7EQ7UODc+OO5+M4zlssb6LNbC29xLhrcaqG5QuIO5q+MjaWw5t6sBKsQJmXGA34VWA82+zwZO4VeZD2B05aZaerEwn0C7LoRN+DSULYzRBNZWCMHf0Guqh5EnKPlXYVwlfF7Wx5FvyZ6pRU1S5P1/aEyfvBsCG5Z3zjHKE1al9exkSQW6vNvM5jpfs4s/VidAvps0wl/TsRBffy8WN+kHz2+5N6yLLtbrieXf9N1rBGRybMjTeUa3Fg3cR/51C1BtRLVTMWTNKKv0YDOH7Zqd/eQL+qlIfp+opw8KvzbGB1StknnwjDR89qXkrhOPn4tfcs0GRmks8/UuUxK9va84y7tW1xsUvULypBHckE9PJkcTiP5UJ50OvhSwxubIgsEo9f8ZoGiwe1vPHsY67xItIuT5dZttIko6T9iTcIONEgnkdzs0F+6vXQutkQAqVBnezEZqRgHeiYDtauC9xpfs5qQullV19jnja4DyOCbHACc8gAAAA=" alt="Professor Breno">
-        <div class="balao">Olá! Vamos registrar o que você aprendeu?<span>Entre com o ID e a senha que o professor te deu.</span></div>
+  <!-- LOGIN ALUNO (tela de entrada / totem) -->
+  <section id="vLogin" class="entrada">
+    <div class="vitrine">
+      <div class="engr e1">⚙</div><div class="engr e2">⚙</div><div class="engr e3">⚙</div>
+      <div class="v-topo"><div class="relogio"><b id="relogio">--:--</b><span id="dataHoje"></span></div><span class="v-selo">🤖 LAB 2027</span></div>
+      <h2>Seus mapas valem <span class="brilha">pontos</span>!</h2>
+      <p class="v-sub">Entre para ver seu saldo, sua trilha e os mimos que você já pode trocar.</p>
+      <div class="passos">
+        <div class="passo"><b>📋</b><span>Preencha o mapa da aula</span><em id="vPtsMapa">+2 ⭐</em></div>
+        <div class="passo"><b>💬</b><span id="vTxtCom">Comente com mais de 20 caracteres</span><em id="vPtsCom">+0,5 ⭐</em></div>
+        <div class="passo"><b>🎁</b><span>Troque por mimos na secretaria</span><em>🏫</em></div>
       </div>
-      <label for="id">ID do aluno</label>
-      <input id="id" autocomplete="off" placeholder="Ex.: A001" autocapitalize="characters">
-      <label for="senha">Senha</label>
-      <input id="senha" type="password" autocomplete="new-password" placeholder="••••••">
-      <div style="margin-top:18px"><button id="btnEntrar" class="btn full" onclick="entrar()">Entrar</button></div>
-      <div id="erroLogin" class="erro"></div>
+      <div class="mimos-tit">🎁 Vitrine de mimos</div>
+      <div id="carrossel" class="carrossel"><div class="mimo ativo"><span class="m-ic">🎁</span><div><b>Carregando mimos…</b><small>&nbsp;</small></div></div></div>
+      <div id="pontinhos" class="pontinhos"></div>
     </div>
-    <div class="prof-link"><a class="link" onclick="mostrar('vProfLogin')">🔒 Área do professor</a></div>
+    <div class="entrar-col">
+      <div class="card login-card">
+        <div class="boasvindas">
+          <img class="avatar acena" src="data:image/webp;base64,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" alt="Professor Breno">
+          <div class="balao"><span id="balaoTxt">Olá! Vamos registrar o que você aprendeu?</span><small>Entre com o ID e a senha que o professor te deu.</small></div>
+        </div>
+        <label for="id">ID do aluno</label>
+        <div class="campo"><span class="c-ic">👤</span><input id="id" autocomplete="off" placeholder="Ex.: A001" autocapitalize="characters"></div>
+        <label for="senha">Senha</label>
+        <div class="campo"><span class="c-ic">🔑</span><input id="senha" type="password" autocomplete="new-password" placeholder="••••••"><button type="button" class="olho" id="btnOlho" onclick="verSenha()" aria-label="Mostrar senha">👁️</button></div>
+        <div style="margin-top:20px"><button id="btnEntrar" class="btn full grande" onclick="entrar()">Entrar ➜</button></div>
+        <div id="erroLogin" class="erro"></div>
+        <div class="dica-seg">🔒 Ao terminar, toque em <b>Sair</b>. Se esquecer, o sistema sai sozinho.</div>
+      </div>
+      <div class="prof-link"><a class="link" onclick="mostrar('vProfLogin')">🔒 Área do professor</a></div>
+    </div>
   </section>
 
   <!-- LISTA DE TEMAS -->
@@ -322,6 +385,7 @@
 </div>
 
 <footer>Colégio Shunji Nishimura · Laboratório de Robótica · 2027</footer>
+<div id="avisoSair" class="aviso-sair hide"><div class="card"><div style="font-size:42px">👀</div><h3>Você ainda está aí?</h3><p class="muted">Por segurança, vamos sair da sua conta em <b id="avisoSeg">15</b> segundos.</p><div class="row" style="justify-content:center"><button class="btn" onclick="reiniciarInatividade()">Continuar</button><button class="btn sec" onclick="sair()">Sair agora</button></div></div></div>
 <div id="toast" class="toast"><img src="data:image/webp;base64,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" alt=""><span>Mapa salvo! Mandou bem 👏</span></div>
 
 <script>
@@ -365,12 +429,64 @@
     ['vLogin','vTemas','vMapa','vProfLogin','vPainel'].forEach(x => $(x).classList.toggle('hide', x !== v));
     $('btnSair').classList.toggle('hide', !(v === 'vTemas' || v === 'vMapa' || v === 'vPainel'));
     window.scrollTo(0, 0);
+    if (typeof reiniciarInatividade === 'function') reiniciarInatividade();
   }
   function falha(alvo, btn) { return e => { if (btn) carregando(btn, false); $(alvo).textContent = (e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'Erro de conexão. Tente de novo.'; }; }
   function limparLogin() { ['id','senha','pSenha'].forEach(x => $(x).value = ''); $('erroLogin').textContent = ''; $('erroProf').textContent = ''; }
   function sair() { aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
   window.addEventListener('pageshow', limparLogin);
   function toast(msg) { const t = $('toast'); t.querySelector('span').textContent = msg || 'Mapa salvo! Mandou bem 👏'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+  /* ---- tela de entrada (totem) ---- */
+  const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  function relogio() {
+    const d = new Date();
+    $('relogio').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const txt = DIAS[d.getDay()] + ', ' + d.toLocaleDateString('pt-BR', { day:'numeric', month:'long' });
+    $('dataHoje').textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
+  relogio(); setInterval(relogio, 15000);
+  const FRASES = ['Olá! Vamos registrar o que você aprendeu?', 'Já conferiu quantos pontos você tem? ⭐', 'Cada mapa preenchido vale pontos! 📋', 'Olhe a vitrine: qual mimo você quer? 🎁', 'Sua trilha está te esperando! 🎲'];
+  let __fr = 0;
+  setInterval(() => { if ($('vLogin').classList.contains('hide')) return; const b = $('balaoTxt'); b.style.opacity = 0; setTimeout(() => { __fr = (__fr + 1) % FRASES.length; b.textContent = FRASES[__fr]; b.style.opacity = 1; }, 300); }, 5000);
+  const ICONES = ['🍬','🎨','🎵','🍫','🖊️','🎮','🏅','🧃','📒','🔑'];
+  let __mimos = [], __mi = 0, __mt;
+  function vitrineMimos(v) {
+    if (v) {
+      if (v.porMapa) $('vPtsMapa').textContent = '+' + fmtPts(v.porMapa) + ' ⭐';
+      if (v.porComentario) { $('vPtsCom').textContent = '+' + fmtPts(v.porComentario) + ' ⭐'; $('vTxtCom').textContent = 'Comente com mais de ' + v.minComentario + ' caracteres'; }
+      __mimos = v.premios || [];
+    }
+    const box = $('carrossel'), dots = $('pontinhos');
+    box.replaceChildren(); dots.replaceChildren();
+    if (!__mimos.length) { box.appendChild(el('div', {class:'mimo ativo'}, el('span', {class:'m-ic'}, '🎁'), el('div', null, el('b', null, 'Mimos em breve!'), el('small', null, 'Pergunte ao professor')))); return; }
+    __mimos.forEach((m, i) => {
+      box.appendChild(el('div', {class:'mimo' + (i === 0 ? ' ativo' : '')}, el('span', {class:'m-ic'}, ICONES[i % ICONES.length]), el('div', null, el('b', null, m.nome), el('small', null, 'Troque na secretaria')), el('span', {class:'m-custo'}, fmtPts(m.custo) + ' ⭐')));
+      dots.appendChild(el('i', {class: i === 0 ? 'ativo' : '', onclick:() => mostrarMimo(i)}));
+    });
+    __mi = 0; clearInterval(__mt); __mt = setInterval(() => mostrarMimo((__mi + 1) % __mimos.length), 3200);
+  }
+  function mostrarMimo(i) {
+    __mi = i;
+    $('carrossel').querySelectorAll('.mimo').forEach((e, k) => e.classList.toggle('ativo', k === i));
+    $('pontinhos').querySelectorAll('i').forEach((e, k) => e.classList.toggle('ativo', k === i));
+  }
+  api().withSuccessHandler(vitrineMimos).withFailureHandler(() => vitrineMimos(null)).vitrine();
+  function verSenha() { const s = $('senha'); s.type = s.type === 'password' ? 'text' : 'password'; $('btnOlho').textContent = s.type === 'password' ? '👁️' : '🙈'; }
+  $('id').addEventListener('keydown', e => { if (e.key === 'Enter') $('senha').focus(); });
+
+  // Totem: sai sozinho depois de 90 s sem uso (com aviso de 15 s), para ninguém deixar a conta aberta no pátio
+  let __inat, __cont;
+  function reiniciarInatividade() {
+    clearTimeout(__inat); clearInterval(__cont); $('avisoSair').classList.add('hide');
+    if (!aluno && !senhaProf) return;
+    __inat = setTimeout(avisarSaida, 90000);
+  }
+  function avisarSaida() {
+    let n = 15; $('avisoSeg').textContent = n; $('avisoSair').classList.remove('hide');
+    __cont = setInterval(() => { n--; $('avisoSeg').textContent = n; if (n <= 0) { clearInterval(__cont); sair(); } }, 1000);
+  }
+  ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { if ($('avisoSair').classList.contains('hide')) reiniciarInatividade(); }, { passive:true }));
 
   /* ---- aluno ---- */
   function entrar() {
