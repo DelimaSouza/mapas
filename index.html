@@ -491,9 +491,10 @@
   }
   function falha(alvo, btn) { return e => { if (btn) carregando(btn, false); $(alvo).textContent = (e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'Erro de conexão. Tente de novo.'; }; }
   function limparLogin() { ['id','senha','pSenha'].forEach(x => $(x).value = ''); $('erroLogin').textContent = ''; $('erroProf').textContent = ''; }
-  function sair() { aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('tmAluno').replaceChildren(); tmFechar(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
+  function sair() { pararSync(); aluno = null; cred = null; senhaProf = ''; temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('tmAluno').replaceChildren(); tmFechar(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
   window.addEventListener('pageshow', limparLogin);
-  function toast(msg) { const t = $('toast'); t.querySelector('span').textContent = msg || 'Mapa salvo! Mandou bem 👏'; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+  let __toastT;
+  function toast(msg, ms) { const t = $('toast'); t.querySelector('span').textContent = msg || 'Mapa salvo! Mandou bem 👏'; t.classList.add('show'); clearTimeout(__toastT); __toastT = setTimeout(() => t.classList.remove('show'), ms || 2200); }
 
   /* ---- tela de entrada (totem) ---- */
   const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -553,9 +554,48 @@
     $('erroLogin').textContent = '';
     if (!id || !s) { $('erroLogin').textContent = 'Preencha ID e senha.'; return; }
     carregando($('btnEntrar'), true, 'Entrando…');
-    api().withSuccessHandler(r => { carregando($('btnEntrar'), false); aluno = r; cred = [id, s]; limparLogin(); renderTemas(); abaAluno('mapas'); mostrar('vTemas'); })
+    api().withSuccessHandler(r => { carregando($('btnEntrar'), false); aluno = r; cred = [id, s]; limparLogin(); renderTemas(); abaAluno('mapas'); mostrar('vTemas'); iniciarSync(); })
       .withFailureHandler(falha('erroLogin', $('btnEntrar'))).entrar(id, s);
   }
+  /* ---- atualização automática: a cada 15 s confere se o professor liberou algo ---- */
+  let __syncT = null, __syncOcupado = false, __syncUltimo = '';
+  function chaveLocal() {
+    const lib = ((aluno.temas || []).find(t => t.aberto) || {}).tema || 0;
+    const tm = aluno.tm && aluno.tm.ativo ? aluno.tm.rodada : 0;
+    const saldo = aluno.pontos ? Math.round(aluno.pontos.saldo * 100) / 100 : 0;
+    return { lib, tm, saldo };
+  }
+  function iniciarSync() { clearInterval(__syncT); __syncUltimo = ''; __syncT = setInterval(sincronizarAluno, 15000); }
+  function pararSync() { clearInterval(__syncT); __syncT = null; }
+  function abaAtualAluno() { return $('abaTM').classList.contains('ativa') ? 'tm' : $('abaPontos').classList.contains('ativa') ? 'pontos' : 'mapas'; }
+  function sincronizarAluno() {
+    if (!cred || !aluno || __syncOcupado || document.hidden) return;
+    if ($('vTemas').classList.contains('hide') || !$('tmShow').classList.contains('hide')) return;
+    __syncOcupado = true;
+    const c = cred;
+    api().withSuccessHandler(s => {
+      __syncOcupado = false;
+      if (cred !== c || !aluno) return;
+      const l = chaveLocal();
+      if (s.lib === l.lib && s.tm === l.tm && s.saldo === l.saldo) { __syncUltimo = ''; return; }
+      const k = [s.lib, s.tm, s.saldo].join('|');
+      if (k === __syncUltimo) return;
+      __syncUltimo = k;
+      if ($('vTemas').classList.contains('hide') || !$('tmShow').classList.contains('hide')) return;
+      const msgs = [];
+      if (s.lib !== l.lib) msgs.push(s.lib ? `🔔 O professor liberou o mapa do Tema ${pad(s.lib)}!` : '🔒 O mapa de hoje foi fechado.');
+      if (s.tm !== l.tm && s.tm) msgs.push('🏆 Nova rodada do TechMirim no ar!');
+      if (s.saldo > l.saldo) msgs.push(`⭐ Você ganhou +${fmtPts(Math.round((s.saldo - l.saldo) * 100) / 100)} pontos!`);
+      else if (s.saldo < l.saldo) msgs.push('⭐ Seu saldo de pontos foi atualizado.');
+      const aba = abaAtualAluno();
+      api().withSuccessHandler(r => {
+        if (cred !== c) return;
+        aluno = r; renderTemas(); abaAluno(aba);
+        if (msgs.length) toast(msgs.join(' · '), 6000);
+      }).withFailureHandler(() => {}).entrar(c[0], c[1]);
+    }).withFailureHandler(() => { __syncOcupado = false; }).sincronizar(c[0], c[1]);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarAluno(); });
   $('senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
   $('pSenha').addEventListener('keydown', e => { if (e.key === 'Enter') entrarProf(); });
   $('mCom').addEventListener('input', infoComentario);
