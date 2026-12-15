@@ -508,7 +508,30 @@
   const FRASES = ['Olá! Vamos registrar o que você aprendeu?', 'Já conferiu quantos pontos você tem? ⭐', 'Cada mapa preenchido vale pontos! 📋', 'Olhe a vitrine: qual mimo você quer? 🎁', 'Sua trilha está te esperando! 🎲', 'Já jogou o TechMirim desta semana? 🏆'];
   let __fr = 0;
   setInterval(() => { if ($('vLogin').classList.contains('hide')) return; const b = $('balaoTxt'); b.style.opacity = 0; setTimeout(() => { __fr = (__fr + 1) % FRASES.length; b.textContent = FRASES[__fr]; b.style.opacity = 1; }, 300); }, 5000);
-  const ICONES = ['🍬','🎨','🎵','🍫','🖊️','🎮','🏅','🧃','📒','🔑'];
+  /* ícones dos mimos: os mesmos do banner da vitrine */
+  const ICO = {
+    doce: ['#fde7ef', '#b0255a', '<circle cx="12" cy="8" r="5"/><path d="M12 13v9"/><path d="M9.5 8a2.5 2.5 0 0 1 5 0"/>'],
+    adesivo: ['#e3f5ec', '#1e8a58', '<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/><circle cx="9" cy="9" r="1.2"/><circle cx="14" cy="9" r="1.2"/><path d="M8.5 12.5c1 1 3 1 4 0"/>'],
+    musica: ['#e8e4f7', '#5b2a9e', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+    chaveiro: ['#e3edf9', '#1f4068', '<circle cx="7" cy="7" r="4"/><path d="M10 10l4 4"/><rect x="13" y="13" width="8" height="8" rx="2"/><path d="M16 17h2"/>'],
+    raquete: ['#fff4d6', '#102a43', '<ellipse cx="10" cy="9" rx="6" ry="6.5"/><path d="M14 14l6 6"/><path d="M19 21l2-2"/><circle cx="18.5" cy="4.5" r="1.5"/>'],
+    presente: ['#fff4d6', '#a46b00', '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/>']
+  };
+  function tipoMimo(nome) {
+    const s = String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (/bala|pirulito|doce|chocolate|bombom|chiclete|pipoca/.test(s)) return 'doce';
+    if (/adesivo|figurinha|sticker/.test(s)) return 'adesivo';
+    if (/music|cancao|playlist/.test(s)) return 'musica';
+    if (/chaveiro/.test(s)) return 'chaveiro';
+    if (/raquete/.test(s)) return 'raquete';
+    return 'presente';
+  }
+  function iconeMimo(nome, cls) {
+    const [bg, cor, d] = ICO[tipoMimo(nome)];
+    const sp = el('span', {class: cls, style: 'background:' + bg});
+    sp.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + cor + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    return sp;
+  }
   let __mimos = [], __mi = 0, __mt;
   function vitrineMimos(v) {
     if (v) {
@@ -520,7 +543,7 @@
     box.replaceChildren(); dots.replaceChildren();
     if (!__mimos.length) { box.appendChild(el('div', {class:'mimo ativo'}, el('span', {class:'m-ic'}, '🎁'), el('div', null, el('b', null, 'Mimos em breve!'), el('small', null, 'Pergunte ao professor')))); return; }
     __mimos.forEach((m, i) => {
-      box.appendChild(el('div', {class:'mimo' + (i === 0 ? ' ativo' : '')}, el('span', {class:'m-ic'}, ICONES[i % ICONES.length]), el('div', null, el('b', null, m.nome), el('small', null, 'Troque na secretaria')), el('span', {class:'m-custo'}, fmtPts(m.custo) + ' ⭐')));
+      box.appendChild(el('div', {class:'mimo' + (i === 0 ? ' ativo' : '')}, iconeMimo(m.nome, 'm-ic'), el('div', null, el('b', null, m.nome), el('small', null, 'Troque na secretaria')), el('span', {class:'m-custo'}, fmtPts(m.custo) + ' ⭐')));
       dots.appendChild(el('i', {class: i === 0 ? 'ativo' : '', onclick:() => mostrarMimo(i)}));
     });
     __mi = 0; clearInterval(__mt); __mt = setInterval(() => mostrarMimo((__mi + 1) % __mimos.length), 3200);
@@ -713,7 +736,7 @@
     if (!p.premios.length) lista.appendChild(el('p', {class:'muted'}, 'Nenhum mimo cadastrado ainda.'));
     p.premios.forEach(m => {
       const pct = Math.min(100, Math.round(100 * p.saldo / m.custo)), ok = p.saldo >= m.custo;
-      lista.appendChild(el('div', {class:'premio'}, el('div', {class:'ic'}, '🎁'),
+      lista.appendChild(el('div', {class:'premio'}, iconeMimo(m.nome, 'ic'),
         el('div', {class:'txt'}, el('b', null, m.nome),
           el('div', {class:'bar'}, el('span', {style:`width:${pct}%;background:${ok ? 'var(--green)' : '#f5b301'}`})),
           ok ? el('span', {class:'pode'}, '✓ Você já pode trocar!') : el('span', {class:'muted', style:'font-size:12.5px'}, `Faltam ${fmtPts(m.custo - p.saldo)} pontos`)),
