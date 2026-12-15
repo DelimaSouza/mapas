@@ -270,6 +270,10 @@
   .sec-mimo small { color:var(--gray); font-weight:700; }
   .sec-mimo.pode-trocar { border-color:var(--green); box-shadow:0 0 0 3px rgba(39,163,106,.15); }
   .sec-mimo:disabled { opacity:.45; cursor:not-allowed; }
+  .sec-cam { margin-top:12px; max-width:440px; }
+  .sec-cam .tela { position:relative; border-radius:16px; overflow:hidden; background:#000; aspect-ratio:4 / 3; }
+  .sec-cam video { width:100%; height:100%; object-fit:cover; display:block; }
+  .sec-cam .mira { position:absolute; left:50%; top:50%; width:58%; aspect-ratio:1; transform:translate(-50%,-50%); border:4px dashed #ffd54f; border-radius:18px; box-shadow:0 0 0 999px rgba(0,0,0,.25); }
   /* ---------- TechMirim ---------- */
   .vitrine h2 { font-size:26px; margin:10px 0 4px; }
   .v-sub { margin:0 0 12px; font-size:14.5px; }
@@ -455,6 +459,12 @@
         <input id="sBusca" placeholder="Nome ou ID do aluno (ex.: Ana ou 8A01)" autocomplete="off">
         <button class="btn" onclick="buscarSec()">Buscar</button>
       </div>
+      <div class="row" style="margin-top:12px"><button class="btn gold" onclick="abrirCamera()">📷 Ler QR do cartão</button></div>
+      <div id="sCam" class="sec-cam hide">
+        <div class="tela"><video id="sVideo" playsinline muted></video><div class="mira" aria-hidden="true"></div></div>
+        <p class="muted" style="margin:8px 0">Aponte o QR do cartão de pontos para a câmera.</p>
+        <button class="btn sec" onclick="fecharCamera()">Fechar câmera</button>
+      </div>
       <div style="margin-top:12px;max-width:340px"><label for="sQuem">Quem está entregando (opcional)</label><input id="sQuem" placeholder="Seu nome" autocomplete="off"></div>
       <div id="erroSecP" class="erro"></div>
       <div id="sRes" class="sec-res"></div>
@@ -532,7 +542,7 @@
   }
   function falha(alvo, btn) { return e => { if (btn) carregando(btn, false); $(alvo).textContent = (e && e.message) ? e.message.replace(/^Error:\s*/, '') : 'Erro de conexão. Tente de novo.'; }; }
   function limparLogin() { ['id','senha','pSenha','sSenha'].forEach(x => $(x).value = ''); $('erroLogin').textContent = ''; $('erroProf').textContent = ''; $('erroSec').textContent = ''; }
-  function sair() { pararSync(); aluno = null; cred = null; senhaProf = ''; senhaSec = ''; secAtual = null; $('sAluno').replaceChildren(); $('sRes').replaceChildren(); $('sBusca').value = ''; $('secConf').classList.add('hide'); temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('tmAluno').replaceChildren(); tmFechar(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
+  function sair() { try { fecharCamera(); } catch (e) {} pararSync(); aluno = null; cred = null; senhaProf = ''; senhaSec = ''; secAtual = null; $('sAluno').replaceChildren(); $('sRes').replaceChildren(); $('sBusca').value = ''; $('secConf').classList.add('hide'); temaAtual = null; niveis = []; limparLogin(); $('listaTemas').replaceChildren(); $('lojaAluno').replaceChildren(); $('tmAluno').replaceChildren(); tmFechar(); $('mItens').replaceChildren(); $('painelRes').replaceChildren(); mostrar('vLogin'); }
   window.addEventListener('pageshow', limparLogin);
   let __toastT;
   function toast(msg, ms) { const t = $('toast'); t.querySelector('span').textContent = msg || 'Mapa salvo! Mandou bem 👏'; t.classList.add('show'); clearTimeout(__toastT); __toastT = setTimeout(() => t.classList.remove('show'), ms || 2200); }
@@ -1049,8 +1059,72 @@
     api().withSuccessHandler(lista => {
       const box = $('sRes'); box.replaceChildren();
       if (!lista.length) { box.appendChild(el('div', {class:'muted'}, 'Nenhum aluno encontrado.')); return; }
+      if (lista.length === 1 && String(lista[0].id).toUpperCase() === t.toUpperCase()) { abrirSec(lista[0].id); return; }
       lista.forEach(a => box.appendChild(el('button', {onclick: () => abrirSec(a.id)}, el('span', null, nomeBonito(a.nome)), el('span', {class:'muted', style:'font-weight:700'}, `${a.id} · ${a.serie} ${a.turma}`), el('span', {class:'s'}, fmtPts(a.saldo) + ' ⭐'))));
     }).withFailureHandler(e => { $('sRes').replaceChildren(); falha('erroSecP')(e); }).secBuscar(senhaSec, t);
+  }
+  /* leitura do QR do cartão de pontos pela câmera (o QR tem só o ID do aluno) */
+  let secStream = null, secLoop = null, secDetector = null, secCanvas = null;
+  function carregarJsQR() {
+    return new Promise(ok => {
+      if (window.jsQR) return ok();
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = () => ok(); s.onerror = () => ok();
+      document.head.appendChild(s);
+    });
+  }
+  async function abrirCamera() {
+    $('erroSecP').textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('erroSecP').textContent = 'Este navegador não permite usar a câmera. Use o Chrome ou o Edge.'; return; }
+    fecharCamera();
+    $('sCam').classList.remove('hide');
+    try {
+      secStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch (e) {
+      $('sCam').classList.add('hide');
+      $('erroSecP').textContent = 'Não foi possível abrir a câmera. Clique no cadeado ao lado do endereço do site e permita o uso da câmera.';
+      return;
+    }
+    const v = $('sVideo'); v.srcObject = secStream;
+    try { await v.play(); } catch (e) {}
+    if (!secDetector && 'BarcodeDetector' in window) {
+      try { const f = await BarcodeDetector.getSupportedFormats(); if (f.indexOf('qr_code') >= 0) secDetector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
+    }
+    if (!secDetector) await carregarJsQR();
+    if (!secDetector && !window.jsQR) { fecharCamera(); $('erroSecP').textContent = 'Não foi possível carregar o leitor de QR. Verifique a internet ou digite o ID.'; return; }
+    lerQuadro();
+  }
+  async function lerQuadro() {
+    if (!secStream) return;
+    const v = $('sVideo'); let txt = null;
+    if (v.readyState >= 2 && v.videoWidth) {
+      if (secDetector) {
+        try { const r = await secDetector.detect(v); if (r.length) txt = r[0].rawValue; } catch (e) {}
+      } else if (window.jsQR) {
+        const k = Math.min(1, 640 / v.videoWidth), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+        const c = secCanvas || (secCanvas = document.createElement('canvas')); c.width = w; c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(v, 0, 0, w, h);
+        const r = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        if (r && r.data) txt = r.data;
+      }
+    }
+    if (!secStream) return;
+    if (txt) {
+      const id = String(txt).trim().replace(/^CSN[:\-\s]*/i, '').toUpperCase();
+      fecharCamera();
+      try { SOM.ini(); SOM.nota(988, 0, .12, 'square', .1); } catch (e) {}
+      $('sBusca').value = id;
+      abrirSec(id);
+      return;
+    }
+    secLoop = setTimeout(lerQuadro, 180);
+  }
+  function fecharCamera() {
+    clearTimeout(secLoop); secLoop = null;
+    if (secStream) { secStream.getTracks().forEach(t => t.stop()); secStream = null; }
+    const v = $('sVideo'); if (v) v.srcObject = null;
+    $('sCam').classList.add('hide');
   }
   function abrirSec(id) {
     $('sAluno').replaceChildren(el('div', {class:'card muted'}, 'Carregando…'));
