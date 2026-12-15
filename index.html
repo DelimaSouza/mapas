@@ -839,7 +839,28 @@
     box.appendChild(el('div', {class:'card'}, el('h3', {style:'margin-bottom:10px'}, `🏆 Ranking TechMirim · ${e.serie}`), rk,
       el('p', {class:'muted', style:'margin:12px 0 0'}, e.posicao ? `Você está em ${e.posicao}º lugar de ${e.participantes}, com ${fmtPts(e.meusPontos)} pontos no TechMirim.` : 'Acerte perguntas para entrar no ranking!')));
   }
+  /* ---- sons do TechMirim (originais, gerados no navegador) ---- */
+  const SOM = {
+    ctx: null, ultimo: -1, rufar: null,
+    on: (() => { try { return localStorage.getItem('tmSom') !== '0'; } catch (e) { return true; } })(),
+    ini() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ctx = new A(); } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+    nota(f, ini, dur, tipo, vol) {
+      if (!this.on || !this.ctx) return;
+      const c = this.ctx, t = c.currentTime + ini, o = c.createOscillator(), g = c.createGain();
+      o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+    },
+    abertura() { [[392, 0, .18], [523, .16, .18], [659, .32, .18], [784, .48, .55]].forEach(([f, i, d]) => this.nota(f, i, d, 'square', .08)); this.nota(196, .48, .7, 'sawtooth', .06); this.nota(1047, .5, .5, 'triangle', .07); },
+    tic(s) { if (s > 10) this.nota(110, 0, .14, 'sine', .14); else if (s > 5) this.nota(660, 0, .06, 'square', .05); else this.nota(880, 0, .09, 'square', .09); },
+    rufarIni() { this.rufarFim(); if (!this.on || !this.ctx) return; let k = 0; this.rufar = setInterval(() => { this.nota(140 + (k % 2) * 20, 0, .07, 'triangle', .05 + Math.min(k, 30) * .004); k++; }, 70); },
+    rufarFim() { clearInterval(this.rufar); this.rufar = null; },
+    certo() { [[523, 0], [659, .12], [784, .24], [1047, .36]].forEach(([f, i]) => this.nota(f, i, .35, 'triangle', .18)); this.nota(1319, .5, .7, 'sine', .12); },
+    errado() { [[392, 0], [330, .25], [262, .5]].forEach(([f, i]) => this.nota(f, i, .35, 'sawtooth', .07)); this.nota(196, .75, .9, 'sawtooth', .07); },
+    alternar() { this.on = !this.on; try { localStorage.setItem('tmSom', this.on ? '1' : '0'); } catch (e) {} if (!this.on) this.rufarFim(); else { this.ini(); this.nota(784, 0, .15, 'triangle', .12); } return this.on; }
+  };
   function tmJogar() {
+    SOM.ini();
     const show = $('tmShow'); show.classList.remove('hide');
     show.replaceChildren(el('div', {class:'tm-in tm-res'}, el('div', {class:'big'}, '🎬'), el('h2', null, 'Preparando a pergunta…')));
     api().withSuccessHandler(q => { tmQ = q; tmEscolha = -1; tmPergunta(); })
@@ -854,21 +875,24 @@
     svg.append(fundo, anel);
     const num = el('b', null, String(q.restante));
     const timer = el('div', {class:'tm-timer'}, svg, num);
+    const btnSom = el('button', {class:'btn sec', 'aria-label':'Ligar ou desligar o som', onclick: ev => { ev.currentTarget.textContent = SOM.alternar() ? '🔊 Som' : '🔇 Mudo'; }}, SOM.on ? '🔊 Som' : '🔇 Mudo');
     const ops = el('div', {class:'tm-ops'});
     q.opcoes.forEach((t, i) => ops.appendChild(el('button', {class:'tm-op' + (q.escondidas.indexOf(i) >= 0 ? ' fora' : ''), 'data-i':i, onclick:() => tmMarcar(i)}, el('i', null, 'ABCD'[i]), el('span', null, t))));
     const btnCartas = el('button', {class:'btn sec', onclick:tmCartas}, '🃏 Cartas (elimina 2)');
     if (!q.ajudaDisponivel || q.escondidas.length) btnCartas.classList.add('hide');
     const btnOk = el('button', {class:'btn gold grande', id:'tmOk', onclick:tmConfirmar, disabled:'disabled'}, 'Está certo disso? ✔ Confirmar');
     show.replaceChildren(el('div', {class:'tm-in'},
-      el('div', {class:'tm-hd'}, el('div', null, el('div', {class:'tm-logo'}, '🏆 Tech', el('b', null, 'Mirim')), el('div', {style:'font-weight:800;opacity:.85'}, `Rodada ${q.rodada} · Pergunta ${q.ordemNaRodada} de ${q.total} · vale ${fmtPts(q.valor)} ⭐`)), timer),
+      el('div', {class:'tm-hd'}, el('div', null, el('div', {class:'tm-logo'}, '🏆 Tech', el('b', null, 'Mirim')), el('div', {style:'font-weight:800;opacity:.85'}, `Rodada ${q.rodada} · Pergunta ${q.ordemNaRodada} de ${q.total} · vale ${fmtPts(q.valor)} ⭐`)), el('div', {style:'display:flex;align-items:center;gap:12px'}, btnSom, timer)),
       el('div', {class:'tm-perg'}, q.pergunta), ops,
       el('div', {class:'tm-barra'}, btnCartas, btnOk)));
     tmFim = Date.now() + q.restante * 1000;
     clearInterval(tmTick);
+    SOM.abertura(); SOM.ultimo = q.restante;
     const passo = () => {
       const s = Math.max(0, Math.ceil((tmFim - Date.now()) / 1000));
       num.textContent = s; anel.setAttribute('stroke-dashoffset', String(C * (1 - s / q.segundos)));
       timer.classList.toggle('alerta', s <= 5);
+      if (s !== SOM.ultimo) { SOM.ultimo = s; if (s > 0) SOM.tic(s); }
       if (s <= 0) { clearInterval(tmTick); tmEnviar(-1); }
     };
     passo(); tmTick = setInterval(passo, 250);
@@ -889,8 +913,10 @@
     if (tmEnviando) return; tmEnviando = true;
     clearInterval(tmTick);
     $('tmShow').querySelectorAll('.tm-op').forEach(b => b.disabled = true);
+    SOM.rufarIni();
     const ok = $('tmOk'); if (ok) carregando(ok, true, 'Conferindo…');
     api().withSuccessHandler(r => {
+      SOM.rufarFim(); if (r.acertou) SOM.certo(); else SOM.errado();
       tmEnviando = false; tmEst = r.estado; aluno.tm = r.estado; aluno.pontos = r.saldo; renderPontos(); renderTM();
       const fim = r.estado.concluida;
       const msg = r.acertou ? ['🎉', 'Certa resposta!', `+${fmtPts(r.pontos)} ⭐ para você`] : r.tempo || i < 0 ? ['⌛', 'O tempo acabou!', 'Essa não valeu ponto'] : ['😬', 'Que pena, não foi dessa vez!', 'Continue estudando: a próxima é sua!'];
@@ -899,9 +925,9 @@
         fim ? el('p', {style:'font-weight:800'}, `Rodada concluída: ${fmtPts(r.estado.ptsRodada)} de ${fmtPts(r.estado.maxRodada)} pontos.`) : null,
         el('div', {class:'tm-barra'}, fim ? el('button', {class:'btn gold grande', onclick:tmFechar}, '🏆 Ver ranking') : el('button', {class:'btn gold grande', onclick:tmJogar}, '▶ Próxima pergunta'),
           fim ? null : el('button', {class:'btn sec', onclick:tmFechar}, 'Sair do jogo'))));
-    }).withFailureHandler(err => { tmEnviando = false; tmFechar(); toast((err && err.message) || 'Erro'); tmAtualizar(); }).tmResponder(cred[0], cred[1], tmQ.n, i);
+    }).withFailureHandler(err => { SOM.rufarFim(); tmEnviando = false; tmFechar(); toast((err && err.message) || 'Erro'); tmAtualizar(); }).tmResponder(cred[0], cred[1], tmQ.n, i);
   }
-  function tmFechar() { clearInterval(tmTick); $('tmShow').classList.add('hide'); $('tmShow').replaceChildren(); }
+  function tmFechar() { clearInterval(tmTick); SOM.rufarFim(); $('tmShow').classList.add('hide'); $('tmShow').replaceChildren(); }
   function tmAtualizar() { if (cred) api().withSuccessHandler(e => { tmEst = e; aluno.tm = e; renderTM(); }).withFailureHandler(() => {}).tmEstado(cred[0], cred[1]); }
 
   /* ---- professor: TechMirim ---- */
